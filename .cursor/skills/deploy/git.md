@@ -5,7 +5,7 @@ El Deploy Lead **commitea y pushea a `main`** en:
 1. Cada **repo de producto** (código).
 2. El **home** InfoSails (`PROJECT_ROOT`: `harness.project.yaml` + `memory/`), si es un git propio.
 
-Antes de este push, el usuario elige dev+prod o solo prod. Después van dev (solo si eligió ambos), la autorización de prod y, solo con un sí, el tag y prod ([vercel.md](vercel.md)). El tag lo crea `tagger`, no `committer`.
+Antes de este push, el Build Report debe tener Gitleaks en **PASS** (comando y versión). Si falló, no se corrió o falta evidencia → no hay push. Después el usuario elige dev+prod o solo prod. Luego van dev (solo si eligió ambos), la autorización de prod y, solo con un sí, el tag y prod ([vercel.md](vercel.md)). El tag lo crea `tagger`, no `committer`.
 
 Rama destino: **`main`**. Si no existe, usar la default de `origin` (`git symbolic-ref refs/remotes/origin/HEAD`) y anotarlo en el DR.
 
@@ -13,13 +13,14 @@ No duplicar: si un producto tiene `path` igual al home, un solo ciclo git.
 
 ## Orden
 
-1. **Ambientes:** dev y prod, o solo prod. Nada de git ni Vercel antes de esa respuesta.
-2. Producto: commit + push a `main` (en paralelo si hay varios gits).
-3. **Fase dev:** solo si eligieron ambos. `vercel deploy --yes` sin `--prod` ([vercel.md](vercel.md)).
-4. **Autorización** de prod. Sin un sí explícito, no hay tag. “Solo prod” no es ese sí.
-5. **Fase prod:** tag semver en ese SHA + push del tag; después `vercel --prod --yes`.
-6. Escribir el Deploy Report en `memory/deploys/` (SHAs + tag + URLs).
-7. Home (incluye ese DR y el resto de `memory/`). El home no lleva tag de release.
+1. **Gitleaks:** PASS en el Build Report. Si no, no hay git ni Vercel.
+2. **Ambientes:** dev y prod, o solo prod. Nada de git ni Vercel antes de esa respuesta.
+3. Producto: commit + push a `main` (en paralelo si hay varios gits).
+4. **Fase dev:** solo si eligieron ambos. `vercel deploy --yes` sin `--prod` ([vercel.md](vercel.md)).
+5. **Autorización** de prod. Sin un sí explícito, no hay tag. “Solo prod” no es ese sí.
+6. **Fase prod:** tag semver en ese SHA + push del tag; después `vercel --prod --yes`.
+7. Escribir el Deploy Report en `memory/deploys/` (SHAs + tag + URLs).
+8. Home (incluye ese DR y el resto de `memory/`). El home no lleva tag de release.
 
 ## Por cada git (producto o home)
 

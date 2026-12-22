@@ -10,6 +10,7 @@
 
 ## 1. Resumen
 
+* Gitleaks en Build Report: PASS | FAIL | no corrido | evidencia ausente
 * Producto (git):
 * Tag semver:
 * Ambientes: dev y prod | solo prod | skipped
@@ -60,6 +61,7 @@ El repo donde corre el harness (`harness.project.yaml` + `memory/`). No se publi
 
 ## 7. Qué no hizo este proceso
 
+* No hizo push ni deploy si el gate Gitleaks del Build Report no estaba en PASS.
 * No `vercel --prod` antes del tag.
 * No dejó el deployment de dev sin el alias `-dev`.
 * No trató el alias `-dev` como producción.

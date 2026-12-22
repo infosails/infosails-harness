@@ -6,7 +6,7 @@ Memoria viva de **cómo está construido** el software y **qué ya existe**.
 
 | Artefacto | Rol |
 |-----------|-----|
-| `landscape.md` / `.json` | Mapa: stack, **infra**, repos, módulos, as-built |
+| `landscape.md` / `.json` | Mapa: stack, **infra**, repos, módulos, as-built, **seguridad de plataforma** |
 | `adrs/` | Decisiones (por qué) |
 
 ## Estilo de software
@@ -27,6 +27,10 @@ Nubes de la org: **Vercel** + **GCP**, suites **completas**.
 ## Repositorios
 
 El **Design Lead** define cuántos repos hay (monorepo / multi / híbrido), los registra en el landscape y **los crea** cuando el diseño lo exige. Build solo consume esa lista. Preferir pocos repos con módulos hexagonales; no multiplicar servicios sin necesidad.
+
+## Seguridad de plataforma
+
+Onboard (seed) y Design completan `## Seguridad de plataforma` en `landscape.md` y `security_platform` en `landscape.json`. Controles: `secret_scanning`, `push_protection`, `readonly_db_role`. Estados: `activo`, `gap`, `no aplica`, `no verificado`. Si falta o no se pudo comprobar, es hueco: no se asume `activo`.
 
 ## As-built
 

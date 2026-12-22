@@ -17,7 +17,7 @@ Traducir cada Feature Blueprint en un **Design Package** (app + validación/prop
 | Landscape (estado) | `memory/architecture/landscape.md` + `.json` |
 | ADRs | `memory/architecture/adrs/` |
 
-Design **siempre** lee esto primero (agente `surveyor`).
+Design **siempre** lee esto primero (agente `surveyor`), incluida **Seguridad de plataforma**. No cierra con esa sección vacía.
 
 ## Salida por historia
 

@@ -1,5 +1,6 @@
 # Template DAG — Deploy.
-# Primero se elige dev+prod o solo prod. Dev (sin --prod) solo si eligieron ambos.
+# Primero Gitleaks PASS en el Build Report. Luego se elige dev+prod o solo prod.
+# Dev (sin --prod) solo si eligieron ambos.
 # Prod (tag semver, luego --prod) solo con autorización humana.
 # surveyor instancía committer:<repo_id>, publisher:dev:<app_id>,
 # tagger:<repo_id> y publisher:prod:<app_id>.
@@ -10,6 +11,10 @@ nodes:
   - id: surveyor
     role: surveyor
     kind: serial
+    writes: []
+  - id: gate:gitleaks
+    role: gate
+    kind: gate
     writes: []
   - id: choose:targets
     role: chooser
@@ -60,7 +65,8 @@ nodes:
     kind: gate
     writes: []
 edges:
-  - { from: surveyor, to: choose:targets }
+  - { from: surveyor, to: gate:gitleaks }
+  - { from: gate:gitleaks, to: choose:targets }
   - { from: choose:targets, to: gate:git }
   - { from: gate:git, to: gate:vercel:dev }
   - { from: gate:vercel:dev, to: approve:prod }

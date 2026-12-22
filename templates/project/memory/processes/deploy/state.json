@@ -12,13 +12,14 @@
     "publisher": { "role": "Fase dev: vercel deploy sin --prod y alias -dev. Fase prod: vercel --prod (publisher:dev|prod:<app>)", "status": "idle", "note": null },
     "tagger": { "role": "Tag semver vX.Y.Z en el SHA de main, antes de vercel --prod (tagger:<repo>)", "status": "idle", "note": null },
     "approver": { "role": "Pedir autorización antes del tag y de vercel --prod (approve:prod)", "status": "idle", "note": null },
-    "gate": { "role": "SHA git; URL dev; tag; URL prod; sin secretos; sin force (gate:git|vercel:dev|tag|vercel:prod|home)", "status": "idle", "note": null },
+    "gate": { "role": "Gitleaks PASS en BR; SHA git; URL dev; tag; URL prod; sin secretos; sin force (gate:gitleaks|git|vercel:dev|tag|vercel:prod|home)", "status": "idle", "note": null },
     "critic": { "role": "SHA + tag + URLs o skip; sin secretos; antes de scribe", "status": "idle", "note": null },
     "scribe": { "role": "Deploy Report + outbox", "status": "idle", "note": null }
   },
   "graph": {
     "nodes": [
       { "id": "surveyor", "role": "surveyor", "kind": "serial", "status": "idle", "writes": [] },
+      { "id": "gate:gitleaks", "role": "gate", "kind": "gate", "status": "idle", "writes": [] },
       { "id": "choose:targets", "role": "chooser", "kind": "human", "optional": true, "status": "idle", "writes": [] },
       { "id": "gate:git", "role": "gate", "kind": "gate", "status": "idle", "writes": [] },
       { "id": "gate:vercel:dev", "role": "gate", "kind": "gate", "optional": true, "status": "idle", "writes": [] },
@@ -31,7 +32,8 @@
       { "id": "gate:home", "role": "gate", "kind": "gate", "status": "idle", "writes": [] }
     ],
     "edges": [
-      { "from": "surveyor", "to": "choose:targets" },
+      { "from": "surveyor", "to": "gate:gitleaks" },
+      { "from": "gate:gitleaks", "to": "choose:targets" },
       { "from": "choose:targets", "to": "gate:git" },
       { "from": "gate:git", "to": "gate:vercel:dev" },
       { "from": "gate:vercel:dev", "to": "approve:prod" },

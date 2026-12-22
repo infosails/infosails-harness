@@ -50,7 +50,7 @@ Soy el Director de Orquesta. Estado: {resumen}.
 2. Nueva feature — igual
 3. Bug — capturar defecto
 4. Design — diseñar una historia (arquitecto)
-5. Build — implementar (TDD, cov≥85%, CCN≤10, mutación, SAST, Playwright+Gherkin)
+5. Build — implementar (TDD, cov≥85%, CCN≤10, mutación, SAST, Gitleaks, Playwright+Gherkin)
 6. Deploy — pregunta dev+prod o solo prod; prod (tag + vercel --prod) solo si autorizas después
 7. Onboard — hidratar memoria desde proyecto ya iniciado
 8. Ver estado / backlog

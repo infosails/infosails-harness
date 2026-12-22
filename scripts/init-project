@@ -248,6 +248,22 @@ replace_in "$TARGET/memory/processes/deploy/state.json"
 replace_in "$TARGET/memory/architecture/landscape.md"
 replace_in "$TARGET/memory/architecture/landscape.json"
 
+# Gitleaks: copiar plantillas solo si el producto aún no las tiene
+copy_if_missing() {
+  local src="$1" dest="$2"
+  if [[ -f "$src" && ! -e "$dest" ]]; then
+    mkdir -p "$(dirname "$dest")"
+    cp "$src" "$dest"
+  fi
+}
+copy_if_missing "$TEMPLATE/.gitleaks.toml" "$TARGET/.gitleaks.toml"
+copy_if_missing "$TEMPLATE/.github/workflows/secret-scan.yml" "$TARGET/.github/workflows/secret-scan.yml"
+if [[ -f "$TEMPLATE/scripts/gitleaks-report.mjs" && ! -e "$TARGET/scripts/gitleaks-report.mjs" ]]; then
+  mkdir -p "$TARGET/scripts"
+  cp "$TEMPLATE/scripts/gitleaks-report.mjs" "$TARGET/scripts/gitleaks-report.mjs"
+  chmod +x "$TARGET/scripts/gitleaks-report.mjs"
+fi
+
 # .gitignore mínimo si no hay
 if [[ ! -f "$TARGET/.gitignore" ]]; then
   cat > "$TARGET/.gitignore" <<'EOF'
@@ -263,7 +279,10 @@ __pycache__/
 *.log
 memory/costs/.lock
 memory/costs/seen.json
+gitleaks-report.json
 EOF
+elif ! grep -qx 'gitleaks-report.json' "$TARGET/.gitignore" 2>/dev/null; then
+  printf '\n# Reportes de gitleaks\ngitleaks-report.json\n' >> "$TARGET/.gitignore"
 fi
 
 if [[ "$NO_GIT" -eq 0 ]]; then

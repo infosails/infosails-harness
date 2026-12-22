@@ -5,6 +5,10 @@ La versión canónica está en `config/harness.yaml`.
 
 ## [Unreleased]
 
+- Gate Gitleaks en Build (paralelo con SAST): historial/diff y árbol, `.gitleaks.toml`, `--redact=100`. Cualquier hallazgo falla. El Build Report registra PASS/FAIL, comando y versión.
+- Deploy no pushea ni publica si el gate Gitleaks del Build Report no está en PASS.
+- Landscape: sección Seguridad de plataforma (`secret_scanning`, `push_protection`, `readonly_db_role`) para Onboard y Design.
+- CI del kit: workflow `secret-scan.yml` con gitleaks 8.30.1 (sha256 verificado).
 - Deploy en dos fases: `vercel deploy` sin `--prod` (dev) y, para prod, tag semver (`vX.Y.Z`, bump patch por defecto) antes de `vercel --prod`.
 - Tras el deploy de dev, alias al host de producción con `-dev` al final de la primera etiqueta (`acme.vercel.app` → `acme-dev.vercel.app`).
 - Prod (tag semver y `vercel --prod`) pide autorización después de la URL de dev. El pedido inicial de deploy no alcanza.

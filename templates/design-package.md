@@ -186,6 +186,7 @@ sequenceDiagram
 * Impacto infra: ninguno | extend | create | constrain
 * [ ] Landscape / as-built actualizado
 * [ ] Sección infraestructura del landscape actualizada
+* [ ] Sección **Seguridad de plataforma** del landscape actualizada (estados por control)
 * [ ] Tabla de **repositorios** actualizada (y repos creados si apply)
 * [ ] Historial de arquitectura append
 * [ ] ADR(s) creados/actualizados

@@ -8,6 +8,7 @@ Git: [git.md](git.md). Vercel: [vercel.md](vercel.md). Crítico: [../_shared/cri
 | id | Rol | kind |
 |----|-----|------|
 | `surveyor` | Gits + targets Vercel; **instancia** committer, publisher:dev, tagger, publisher:prod | serial |
+| `gate:gitleaks` | Build Report con Gitleaks PASS y evidencia. Si no, no push ni deploy | gate |
 | `choose:targets` | Dev+prod o solo prod. La encarna el Lead, antes de git y de Vercel | human |
 | `committer` | Commit + merge a `main` + push (`committer:<repo_id>`, luego `committer:home`) | parallel entre gits de producto |
 | `publisher:dev` | `vercel deploy --yes` sin `--prod`, luego alias `-dev` (`publisher:dev:<app_id>`) | parallel por app |
@@ -15,7 +16,7 @@ Git: [git.md](git.md). Vercel: [vercel.md](vercel.md). Crítico: [../_shared/cri
 | `tagger` | Tag semver anotado + push (`tagger:<repo_id>`) | parallel por git de producto |
 | `publisher:prod` | `vercel --prod --yes` (`publisher:prod:<app_id>`) | parallel por app |
 | `gate` | SHA; URL dev; tag; URL prod; sin secretos; sin `--force` | gate |
-| `critic` | SHA + tag + URLs o skip; sin secretos | gate |
+| `critic` | SHA + tag + URLs o skip; Gitleaks PASS; sin secretos | gate |
 | `scribe` | Deploy Report | serial |
 
 ## Flujo
@@ -23,7 +24,7 @@ Git: [git.md](git.md). Vercel: [vercel.md](vercel.md). Crítico: [../_shared/cri
 `surveyor` instancia nodos y rewirea ([graph.md](../_shared/graph.md)):
 
 ```text
-surveyor → choose:targets → [committer:<repo> ∥ …] → gate:git
+surveyor → gate:gitleaks → choose:targets → [committer:<repo> ∥ …] → gate:git
   → [publisher:dev:<app> ∥ …] → gate:vercel:dev
   → approve:prod
   → [tagger:<repo> ∥ …] → gate:tag

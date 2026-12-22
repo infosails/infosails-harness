@@ -1,0 +1,36 @@
+# Extiende las reglas por defecto de gitleaks y agrega patrones de InfoSails.
+# El allowlist es solo para fixtures ficticios. No ignores un secreto real.
+title = "InfoSails harness"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "vercel-blob-token"
+description = "Token de Vercel Blob"
+regex = '''vercel_blob_rw_[A-Za-z0-9]{16,}'''
+keywords = ["vercel_blob_rw_"]
+
+[[rules]]
+id = "doppler-token"
+description = "Token de Doppler"
+regex = '''dp\.(?:st|pt)\.[A-Za-z0-9_-]{16,}'''
+keywords = ["dp.st.", "dp.pt."]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "URL de Postgres con contraseña"
+regex = '''(?i)postgres(?:ql)?://[^\s'"]+:[^\s'"]+@[^\s'"]+'''
+keywords = ["postgres://", "postgresql://"]
+
+[[rules]]
+id = "pem-private-key"
+description = "Clave privada PEM"
+regex = '''-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----'''
+keywords = ["PRIVATE KEY"]
+
+[allowlist]
+description = "Placeholder. Completar solo con fixtures ficticios. No ignores un secreto real."
+regexes = [
+  '''(?i)postgres(?:ql)?://<user>:<pass>@''',
+]

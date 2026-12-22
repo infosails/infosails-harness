@@ -61,7 +61,7 @@ Sirve si:
 
 - Ya trabajas (o quieres trabajar) en **Cursor** y prefieres que un pipeline de agentes cierre alcance, diseño, código y deploy.
 - Arrancás un producto de cero **o** adoptás un repo que ya existe (Onboard).
-- Aceptás gates de calidad en Build (TDD, cobertura, complejidad, SAST, e2e).
+- Aceptás gates de calidad en Build (TDD, cobertura, complejidad, SAST, Gitleaks, e2e).
 
 No es:
 
@@ -178,8 +178,8 @@ Así se siente un ciclo completo. No hace falta memorizar archivos: la Orquesta 
 
 1. **Discovery** — entrevista tipo periodista: dolor, **quién usa** (perfiles), tipo de app, qué ya existe, integraciones, Core, ≥5 `NO`, Gherkin. Salida: `memory/blueprints/BP-…`.
 2. **Design** — landscape + hexagonal + infra (Vercel y/o GCP) + repos. Si hay UI, elige o hereda el **kit de diseño** y mapea pantallas. Salida: `memory/designs/DS-…` (+ landscape/ADRs).
-3. **Build** — TDD por work package, cobertura ≥85%, CCN ≤10, mutación, SAST, Playwright mapeado al Gherkin. Salida: código + `memory/builds/BR-…`.
-4. **Deploy** — pregunta si es dev y prod o solo prod, commit y `git push origin main` (sin `--force`). Dev solo si eligieron ambos; prod (tag y `vercel --prod`) si autorizas. Salida: `memory/deploys/DR-…`.
+3. **Build** — TDD por work package, cobertura ≥85%, CCN ≤10, mutación, SAST, Gitleaks, Playwright mapeado al Gherkin. Salida: código + `memory/builds/BR-…`.
+4. **Deploy** — exige Gitleaks PASS en el Build Report; si no, no hay push ni deploy. Después pregunta si es dev y prod o solo prod, commit y `git push origin main` (sin `--force`). Dev solo si eligieron ambos; prod (tag y `vercel --prod`) si autorizas. Salida: `memory/deploys/DR-…`.
 
 Dónde mirar si quieres el artefacto, no el chat:
 
@@ -220,7 +220,7 @@ El kit trae políticas de org (nubes, hexagonal, gates). El **producto** decide 
 | Orden Discovery → Design → Build → Deploy | Qué construir |
 | Arquitectura hexagonal; microservicios solo con ADR | Dominio, bounded contexts |
 | Nubes: **Vercel** y **GCP** (otra = ADR) | Qué servicio de cada nube |
-| Gates de Build (TDD, cov, CCN, SAST, e2e) | Stack de tests del repo |
+| Gates de Build (TDD, cov, CCN, SAST, Gitleaks, e2e) | Stack de tests del repo |
 | Un design system **por producto**, documentado | **Cuál** kit UI (shadcn, MUI, custom, ninguno, InfoSails, …) |
 | Deploy a `main`, vercel dev, tag semver y `vercel --prod` | Tokens, protección de `main`, bump (`patch` si no dices otro), apps linkeadas |
 
@@ -449,9 +449,9 @@ flowchart TB
 |---------|--------------|-----------|
 | `blueprints/` | Discovery / Onboard | Historias; Onboard escribe **Done** (as-built) |
 | `bugs/` | Bug | Bug Briefs |
-| `architecture/` | Design / Onboard | Landscape, ADRs, as-built, repos, infra |
+| `architecture/` | Design / Onboard | Landscape, ADRs, as-built, repos, infra, seguridad de plataforma |
 | `designs/` | Design | Design Packages (input de Build) |
-| `builds/` | Build | Build Reports (gates TDD/cov/mutación/SAST/e2e) |
+| `builds/` | Build | Build Reports (gates TDD/cov/mutación/SAST/Gitleaks/e2e) |
 | `onboard/` | Onboard | Informe de seed brownfield |
 | `deploys/` | Deploy | Deploy Reports (SHA en `main`, tag semver, URLs de dev y de prod) |
 | `lessons/` | Lead que bloquea | Calidad rechazada del proceso anterior (`LSN-…`) |
@@ -547,6 +547,7 @@ flowchart TB
   Cov --> Gates
   subgraph Gates["gates en paralelo"]
     SAST[sast]
+    GL[gitleaks]
     Mut[mutation ≥70%]
     E2E[e2e Playwright+Gherkin]
     CCN[complexity-gate CCN≤10]
@@ -562,10 +563,12 @@ flowchart TB
 | Complejidad | CCN McCabe ≤ **10** en funciones nuevas/tocadas |
 | Mutación | score ≥ **70%** (default) |
 | SAST | Semgrep (u stack); ERROR/HIGH/CRITICAL in-scope = fail |
+| Gitleaks | Historial/diff + árbol; `.gitleaks.toml`; `--redact=100`; cualquier hallazgo = fail |
 | E2E | **Playwright** mapeado a Gherkin del BP (o skip justificado) |
 | Secretos | Pedir; no inventar ni commitear |
 
 SAST: [`.cursor/skills/build/sast.md`](.cursor/skills/build/sast.md)  
+Gitleaks: [`.cursor/skills/build/gitleaks.md`](.cursor/skills/build/gitleaks.md)  
 Complejidad: [`.cursor/skills/build/complexity.md`](.cursor/skills/build/complexity.md)
 
 Build **no** pushea a `main` ni corre `vercel deploy` / `gcloud` publish. Eso es Deploy.
@@ -617,6 +620,7 @@ flowchart LR
 
 | Qué | Qué no |
 |-----|--------|
+| Gitleaks PASS en el Build Report antes de push y de Vercel | Push o deploy si el gate falló, no se corrió o falta evidencia |
 | `git push origin main` (sin `--force`) | Force-push; commitear `.env` |
 | `vercel deploy --yes` (dev) y alias `-dev` hacia ese deployment | Tratar el alias como prod; `--token` en la CLI |
 | Preguntar dev+prod o solo prod antes de git y de Vercel | Asumir dev en un proyecto que solo tiene prod |
@@ -689,6 +693,7 @@ sequenceDiagram
   Bld->>Bld: coverage
   par
     Bld->>Bld: sast
+    Bld->>Bld: gitleaks
     Bld->>Bld: mutation
     Bld->>Bld: playwright e2e
   end
@@ -948,7 +953,7 @@ infosails-harness/
 │   ├── discovery/
 │   ├── bug/
 │   ├── design/               ← + ui-designer, diagrams, principles
-│   ├── build/                ← + standards, sast, complexity
+│   ├── build/                ← + standards, sast, gitleaks, complexity
 │   ├── onboard/              ← seed brownfield
 │   ├── deploy/               ← git main, vercel dev, tag semver, vercel --prod
 │   └── _shared/              ← lead-subagents, graph, critic, lessons
@@ -960,6 +965,7 @@ infosails-harness/
 │   ├── init-project          ← infosails-init
 │   ├── update-project        ← infosails-update
 │   ├── record-usage          ← hook de tokens
+│   ├── gitleaks-report.mjs   ← resume hallazgos sin imprimir el valor
 │   ├── pack                  ← runtime sin playground
 │   ├── playground            ← solo desarrollo del kit
 │   └── check                 ← CI / pre-PR (JSON + sintaxis de scripts)
@@ -999,6 +1005,7 @@ infosails-harness/
 | UI / design system | `.cursor/skills/design/ui-designer.md` |
 | Estándares Build | `.cursor/skills/build/standards.md` |
 | SAST | `.cursor/skills/build/sast.md` |
+| Gitleaks | `.cursor/skills/build/gitleaks.md` |
 | Complejidad ciclomática | `.cursor/skills/build/complexity.md` |
 | Deploy | `.cursor/skills/deploy/SKILL.md` |
 | Deploy (git a main) | `.cursor/skills/deploy/git.md` |
@@ -1037,6 +1044,8 @@ El playground y `dist/` no van al git. No subas `.env`.
 ## 16. Seguridad
 
 Vulnerabilidades en privado: [SECURITY.md](SECURITY.md) o un [GitHub Security Advisory](https://github.com/infosails/infosails-harness/security/advisories/new). No las reportes como issue público.
+
+El CI corre gitleaks sobre el historial completo (`--redact=100`). Build exige el mismo gate; Deploy no pushea ni publica si el Build Report no trae Gitleaks en PASS.
 
 ---
 

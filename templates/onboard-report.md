@@ -9,6 +9,7 @@
 
 * Blueprints Done:
 * Landscape actualizado: sí | no
+* Seguridad de plataforma (`secret_scanning`, `push_protection`, `readonly_db_role`):
 * Gaps listados:
 
 ## Artefactos creados / actualizados

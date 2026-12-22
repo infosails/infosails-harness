@@ -13,7 +13,7 @@ Resultado de procesos + arquitectura + builds. El chat no es memoria.
 | `bugs/` | Defectos (Bug) |
 | `architecture/` | Landscape + ADRs (Design; Onboard seed) |
 | `designs/` | Design Packages (Design → Build) |
-| `builds/` | Build Reports (gates TDD/cov/mutación/e2e) |
+| `builds/` | Build Reports (gates TDD/cov/mutación/SAST/Gitleaks/e2e) |
 | `onboard/` | Informes de hidratación (Onboard) |
 | `deploys/` | Deploy Reports (producto + home en `main`, tag semver, URLs dev y prod) |
 | `lessons/` | Calidad rechazada aguas arriba (Lead que bloquea) |

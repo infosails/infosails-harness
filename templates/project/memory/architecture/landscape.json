@@ -46,6 +46,23 @@
     "observability": null,
     "config": null
   },
+  "security_platform": {
+    "secret_scanning": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "Secret scanning de GitHub. Estados: activo | gap | no aplica | no verificado."
+    },
+    "push_protection": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "Push protection de GitHub. Estados: activo | gap | no aplica | no verificado."
+    },
+    "readonly_db_role": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "Rol de base de solo lectura. no aplica si el producto no tiene base. Documentar solo el nombre de la variable, nunca el valor."
+    }
+  },
   "constraints": [
     "clouds_allowed: vercel, gcp (full suites)",
     "style: hexagonal",

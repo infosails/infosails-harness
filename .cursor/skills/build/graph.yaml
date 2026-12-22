@@ -24,6 +24,10 @@ nodes:
     role: sast
     kind: parallel
     writes: []
+  - id: gitleaks
+    role: gitleaks
+    kind: parallel
+    writes: []
   - id: mutation
     role: mutation
     kind: parallel
@@ -51,10 +55,12 @@ edges:
   - { from: surveyor, to: planner }
   - { from: planner, to: coverage-gate }
   - { from: coverage-gate, to: sast }
+  - { from: coverage-gate, to: gitleaks }
   - { from: coverage-gate, to: mutation }
   - { from: coverage-gate, to: e2e }
   - { from: coverage-gate, to: complexity-gate }
   - { from: sast, to: integrator }
+  - { from: gitleaks, to: integrator }
   - { from: mutation, to: integrator }
   - { from: e2e, to: integrator }
   - { from: complexity-gate, to: integrator }
