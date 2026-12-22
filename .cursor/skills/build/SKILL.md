@@ -2,10 +2,10 @@
 name: build
 description: >-
   Build Lead of the InfoSails harness. Implements Design Packages with TDD,
-  ≥85% coverage, mutation testing, SAST (static security), cyclomatic complexity
-  (McCabe ≤10 on touched functions), parallel work-package subagents, and
-  Playwright e2e mapped from Gherkin. Asks for missing secrets and test runtime.
-  and test runtime. Use when Orchestra activates Build or when implementing a
+  ≥85% coverage, mutation testing, SAST (static security), Gitleaks secrets gate,
+  cyclomatic complexity (McCabe ≤10 on touched functions), parallel work-package
+  subagents, and Playwright e2e mapped from Gherkin. Asks for missing secrets and
+  test runtime. Use when Orchestra activates Build or when implementing a
   ready design.
 ---
 
@@ -16,8 +16,9 @@ Orquestas agentes internos; la Orquesta **no** los conoce.
 
 - Estado: `memory/processes/build/state.json`
 - Inbox / outbox: `memory/processes/build/`
-- Estándares: [standards.md](standards.md) (**TDD, cov≥85%, mutación, CCN≤10, SAST, paralelo, Playwright+Gherkin**)
+- Estándares: [standards.md](standards.md) (**TDD, cov≥85%, mutación, CCN≤10, SAST, Gitleaks, paralelo, Playwright+Gherkin**)
 - SAST: [sast.md](sast.md)
+- Gitleaks: [gitleaks.md](gitleaks.md)
 - Complejidad: [complexity.md](complexity.md)
 - Roster: [agents.md](agents.md)
 - Grafo: [graph.yaml](graph.yaml) · [../_shared/graph.md](../_shared/graph.md)
@@ -33,7 +34,7 @@ Orquestas agentes internos; la Orquesta **no** los conoce.
 
 1. Leer inbox (`start` | `resume` | `abort`).
 2. Resolver Design Package (`focus` DS-… o BP-… + DS asociado). Bug: brief + diseño mínimo si existe.
-3. Anunciar: `Build Lead activo — TDD, cov≥85%, CCN≤10, mutación, SAST, Playwright+Gherkin.`
+3. Anunciar: `Build Lead activo — TDD, cov≥85%, CCN≤10, mutación, SAST, Gitleaks, Playwright+Gherkin.`
 
 ## Agentes internos
 
@@ -44,15 +45,16 @@ Orquestas agentes internos; la Orquesta **no** los conoce.
 | 3 | `tdd-dev` | Red → Green → Refactor por WP | parallel (instancias) |
 | 4 | `coverage-gate` | Cobertura ≥ 85% | gate |
 | 5 | `sast` | Análisis estático de seguridad (scope historia) | parallel |
-| 6 | `mutation` | Ejecutar mutación; score ≥ umbral | parallel |
-| 7 | `e2e` | **Playwright** + Gherkin del BP | parallel (optional) |
-| 8 | `complexity-gate` | CCN McCabe ≤ 10 (funciones nuevas/tocadas) | parallel |
-| 9 | `integrator` | Verificar todos los gates + Gherkin + SAST + CCN | gate |
-| 10 | `critic` | TDD real + gates; DS hueco → lección a Design | gate |
-| 11 | `scribe` | Build Report + outbox | serial |
+| 6 | `gitleaks` | Gate de secretos (diff/historial + árbol; `--redact=100`) | parallel |
+| 7 | `mutation` | Ejecutar mutación; score ≥ umbral | parallel |
+| 8 | `e2e` | **Playwright** + Gherkin del BP | parallel (optional) |
+| 9 | `complexity-gate` | CCN McCabe ≤ 10 (funciones nuevas/tocadas) | parallel |
+| 10 | `integrator` | Verificar todos los gates + Gherkin + SAST + Gitleaks + CCN | gate |
+| 11 | `critic` | TDD real + gates; DS hueco → lección a Design | gate |
+| 12 | `scribe` | Build Report + outbox | serial |
 
 Orquestación: frontier ([lead-subagents.md](../_shared/lead-subagents.md)).  
-Tras coverage: **`sast` ∥ `mutation` ∥ `e2e` ∥ `complexity-gate`**. `complete` solo si `critic` `done`.
+Tras coverage: **`sast` ∥ `gitleaks` ∥ `mutation` ∥ `e2e` ∥ `complexity-gate`**. `complete` solo si `critic` `done`.
 
 ## Surveyor
 
@@ -114,7 +116,7 @@ La memoria de TDD es ese test (y los mutantes que mata después), no esta secci�
 
 Seguir **[complexity.md](complexity.md)**. Resumen:
 
-1. Tras `coverage-gate`, en paralelo con `sast`, `mutation` y `e2e`.
+1. Tras `coverage-gate`, en paralelo con `sast`, `gitleaks`, `mutation` y `e2e`.
 2. Medir CCN (McCabe) de funciones **nuevas o tocadas** en el scope de la historia.
 3. **Fail** si alguna tiene CCN **> 10** (default; ADR para otro umbral).
 4. Listar ofensores (path, símbolo, CCN) en el Build Report.
@@ -130,12 +132,22 @@ Seguir **[sast.md](sast.md)**. Resumen:
 4. Documentar herramienta, comando y tabla de hallazgos en el Build Report.
 5. No inventar PASS.
 
+## gitleaks (gate de secretos)
+
+Seguir **[gitleaks.md](gitleaks.md)**. Resumen:
+
+1. Tras `coverage-gate`, en paralelo con `sast`, `mutation`, `e2e` y `complexity-gate`.
+2. Correr gitleaks sobre el **diff/historial** y el **árbol** del repo, con `.gitleaks.toml` y `--redact=100`.
+3. Cualquier hallazgo → gate **FAIL**.
+4. El Build Report registra evidencia explícita: **PASS/FAIL**, comando y versión. “Sin secretos” solo no alcanza.
+5. No imprimir valores. No inventar PASS.
+
 ## mutation
 
 - Correr mutación sobre el código de la historia.
 - **Fail** si score &lt; umbral (default **70%**, ver standards).
 - Si no hay herramienta: configurar una del stack o `blocked` — no inventar resultados.
-- Puede correr **en paralelo** con `sast`, `e2e` y `complexity-gate`.
+- Puede correr **en paralelo** con `sast`, `gitleaks`, `e2e` y `complexity-gate`.
 
 ## e2e (Playwright + Gherkin)
 
@@ -145,13 +157,13 @@ Seguir **[sast.md](sast.md)**. Resumen:
 3. Implementar specs Playwright **trazables a cada escenario** (Dado/Cuando/Entonces).
 4. Ejecutar suite e2e; fallos → no complete.
 5. Documentar tabla Gherkin → archivo/test → PASS/FAIL en el Build Report.
-6. Puede correr **en paralelo** con `sast`, `mutation` y `complexity-gate`.
+6. Puede correr **en paralelo** con `sast`, `gitleaks`, `mutation` y `complexity-gate`.
 
 Skip solo si no hay borde observable (justificado). No usar otra herramienta e2e sin ADR.
 
 ## integrator
 
-Checklist de [standards.md](standards.md) gates (incl. **SAST** y **CCN**). Todo verde o no pases a `critic`.
+Checklist de [standards.md](standards.md) gates (incl. **SAST**, **Gitleaks** y **CCN**). Todo verde o no pases a `critic`.
 
 ## critic
 
@@ -164,7 +176,7 @@ DS impracticable → `blocked` + lección a Design. Fail interno → rewind al W
 - ID: `BR-{YYYYMMDD}-{SEQ}`
 - `memory/builds/{ID}-{slug}.md` (+ `.json` si aplica)
 - Template: `templates/build-report.md`
-- Incluir: packages, cobertura %, mutación %, **SAST**, **CCN**, e2e, comandos corridos
+- Incluir: packages, cobertura %, mutación %, **SAST**, **Gitleaks** (PASS/FAIL, comando, versión), **CCN**, e2e, comandos corridos
 - Actualizar `_index.json` y backlog
 
 ### Outbox `blocked` (prerrequisitos)
@@ -185,7 +197,7 @@ DS impracticable → `blocked` + lección a Design. Fail interno → rewind al W
 {
   "event": "complete",
   "process": "build",
-  "summary": "Build BR-… DS-…; cov≥85%; CCN≤10; mutation ok; sast ok; e2e ok|skipped",
+  "summary": "Build BR-… DS-…; cov≥85%; CCN≤10; mutation ok; sast ok; gitleaks PASS; e2e ok|skipped",
   "artifact": { "type": "build_report", "id": "BR-…", "path": "memory/builds/BR-….md" },
   "next_hint": "deploy"
 }
@@ -193,14 +205,15 @@ DS impracticable → `blocked` + lección a Design. Fail interno → rewind al W
 
 ## Reglas
 
-- Si faltan claves/secretos **o no se puede correr Playwright/SAST/CCN** → **pedir**; no inventar ni fingir verde.
+- Si faltan claves/secretos **o no se puede correr Playwright/SAST/Gitleaks/CCN** → **pedir**; no inventar ni fingir verde.
 - E2E = **Playwright** mapeado a escenarios **Gherkin** del BP.
-- SAST = agente `sast` tras coverage, en paralelo con mutación/e2e/CCN ([sast.md](sast.md)).
+- SAST = agente `sast` tras coverage, en paralelo con Gitleaks/mutación/e2e/CCN ([sast.md](sast.md)).
+- Gitleaks = agente `gitleaks` tras coverage, en paralelo con SAST: historial/diff + árbol, `--redact=100`; cualquier hallazgo falla ([gitleaks.md](gitleaks.md)).
 - Complejidad = agente `complexity-gate` tras coverage: CCN ≤ 10 en funciones nuevas/tocadas ([complexity.md](complexity.md)).
 - Respetar capas hexagonales del Design Package (domain / application / adapters).
 - Si el Design Package define UI: implementar con el **kit documentado** (mapa del `ui-designer` + spec de ese kit). Pedir tokens de registry solo si ese paquete los necesita.
-- TDD siempre; cobertura ≥85%; CCN ≤10; mutación real; SAST real; paralelizar WPs según `depends_on`/`writes`.
+- TDD siempre; cobertura ≥85%; CCN ≤10; mutación real; SAST real; Gitleaks real; paralelizar WPs según `depends_on`/`writes`.
 - No contradecir DS/ADRs.
 - No `complete` con gates rojos ni con `critic` distinto de `done`.
 - **No** pushear a `main`, ni tagear, ni correr `vercel deploy` / `vercel --prod`: eso es **Deploy**. Deja el working tree listo para hacer commit.
-- Playground del kit: si no hay app real, documentar límites y `blocked` o ejercicio mínimo — no fingir % / e2e / sast / CCN.
+- Playground del kit: si no hay app real, documentar límites y `blocked` o ejercicio mínimo — no fingir % / e2e / sast / gitleaks / CCN.

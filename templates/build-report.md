@@ -4,7 +4,7 @@
 > **Blueprint / Bug:** [BP-ID | BUG-ID]
 > **Status:** Ready for Deploy | Blocked
 > **Creado por:** Build Lead
-> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Playwright + Gherkin
+> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Gitleaks · Playwright + Gherkin
 
 ## 1. Resumen
 * 
@@ -84,6 +84,27 @@ Herramienta + comando:
 |----------|-----------|------|----------|--------|
 | | | | sí / preexistente | fix / aceptar / n/a |
 
+## 5c. Gitleaks (gate de secretos)
+* Herramienta: gitleaks
+* Versión:
+* Ejecutado: sí / no
+* Gate: PASS / FAIL
+* `--redact=100`: sí
+* Comandos:
+
+```bash
+# historial / diff
+# gitleaks git . --config .gitleaks.toml --redact=100 --no-banner --log-opts="--all"
+# árbol
+# gitleaks dir . --config .gitleaks.toml --redact=100 --no-banner
+```
+
+| Hallazgo (regla) | Path | Commit | Acción |
+|------------------|------|--------|--------|
+| | | | fix / n/a |
+
+* El valor del secreto **no** se incluye. “Sin secretos” solo no cierra este gate: hace falta PASS/FAIL, comando y versión.
+
 ## 6. E2E (Playwright + Gherkin)
 * Herramienta: **Playwright**
 * Ejecutado: sí / skipped
@@ -110,6 +131,7 @@ Herramienta + comando:
 * [ ] Complejidad ciclomática (CCN ≤ 10 nuevas/tocadas)
 * [ ] Mutación
 * [ ] SAST (sin bloqueantes in-scope)
+* [ ] Gitleaks (PASS; comando y versión en § 5c)
 * [ ] E2E Playwright + Gherkin (o skip justificado)
 * [ ] Guardrails DS
 * [ ] Todos los escenarios Gherkin PASS (o N/A)
@@ -130,5 +152,6 @@ Herramienta + comando:
 # mutation
 # complexity (lizard --CCN 10 …)
 # sast
+# gitleaks (historial + árbol, --redact=100)
 # e2e
 ```

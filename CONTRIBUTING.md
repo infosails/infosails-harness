@@ -60,7 +60,7 @@ Sube la versión en `config/harness.yaml` solo cuando el cambio sea un release d
 - Docs y skills en **español neutro** (tú; sin voseo), mismo tono que el README.
 - No emojis en docs ni skills.
 - Skills: el Lead habla con la Orquesta por inbox/outbox; la Orquesta no lanza agentes internos.
-- No aflojes gates de Build (TDD, cov, CCN, mutación, SAST, e2e) sin discusión en el issue.
+- No aflojes gates de Build (TDD, cov, CCN, mutación, SAST, Gitleaks, e2e) sin discusión en el issue.
 - El producto elige el **design system** (no hardcodees un paquete). `@infosails/design-system` es una opción, no el default.
 
 ## Pull requests

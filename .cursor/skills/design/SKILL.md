@@ -51,7 +51,7 @@ BP sin perfiles/tipo de app → `blocked` + lección a Discovery. Confirmación 
 
 Leer:
 
-1. Landscape (módulos, as-built, **repos**, **§ Infraestructura**)
+1. Landscape (módulos, as-built, **repos**, **§ Infraestructura**, **§ Seguridad de plataforma**)
 2. ADRs Accepted
 3. Blueprint (existencia + **usuarios** + **tipo de app** + **§ integraciones exteriores** + core)
 4. `memory/lessons/` con `to_process: design` (y el BP en focus)
@@ -73,6 +73,8 @@ Sobre infra, anotar:
 - Restricciones y huecos respecto al BP
 
 Si la sección de infra está vacía: asumir baseline **Vercel + GCP** del template, preguntar qué recursos concretos ya tienen, y completar el landscape — **no** proponer otra nube.
+
+Sobre **seguridad de plataforma**, anotar `secret_scanning`, `push_protection` y `readonly_db_role` (estados: `activo` | `gap` | `no aplica` | `no verificado`). Si la sección está vacía, o la historia toca repos, CI o datos: comprobar cada repo de producto (sin imprimir secretos) y completar landscape. Si falta o no se pudo verificar → `gap` / `no verificado`. No asumas `activo`. No cierres Design con la sección vacía.
 
 ## Architect — aplicación + infraestructura
 
@@ -173,8 +175,9 @@ Si se adopta proveedor nuevo, patrón de deploy, **o cambio de topología de rep
 Incluir diagramas Mermaid (componentes y/o secuencia) cuando la decisión cambie estructura o flujo — ver [diagrams.md](diagrams.md).
 
 ### C. Landscape
-Actualizar si cambia as-built, infra, módulos **o la tabla de repositorios**.  
-Actualizar/añadir secciones de **diagramas Mermaid** (componentes + secuencia crítica).
+Actualizar si cambia as-built, infra, módulos, **seguridad de plataforma** **o la tabla de repositorios**.  
+Actualizar/añadir secciones de **diagramas Mermaid** (componentes + secuencia crítica).  
+`## Seguridad de plataforma` y `security_platform` no pueden quedar vacíos al cerrar.
 
 ### D. Crear repos (si `add_repo` / split)
 Tras confirmación del usuario:
@@ -207,3 +210,4 @@ Tras confirmación del usuario:
 - No `complete` si `critic` no está `done`.
 - No `complete` con UI sin kit documentado **ni sin mapa al kit** **ni sin matriz de sabores/características** (cuando hay pantallas) o sin skip justificado.
 - No `complete` sin diagramas Mermaid de componentes/secuencia cuando la historia cambia topología o flujos (ver [diagrams.md](diagrams.md)).
+- No `complete` si `## Seguridad de plataforma` / `security_platform` está vacío o alguna fila no tiene estado.

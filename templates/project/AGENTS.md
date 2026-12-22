@@ -27,5 +27,5 @@ Discovery → Design → Build → Deploy.
 Bugs: Bug → Build → Deploy.  
 Brownfield: Onboard → (memoria as-is) → Discovery solo para lo nuevo.
 
-Build: TDD, cobertura ≥85%, CCN≤10, mutación, SAST, WPs en paralelo, Playwright + Gherkin.  
-Deploy: pregunta si es dev y prod o solo prod, después commit y push a `main`. Vercel dev solo si eligieron ambos. El tag semver y `vercel --prod` esperan otra autorización.
+Build: TDD, cobertura ≥85%, CCN≤10, mutación, SAST, Gitleaks, WPs en paralelo, Playwright + Gherkin.  
+Deploy: exige Gitleaks PASS en el Build Report; si no, no hay push ni deploy. Después pregunta si es dev y prod o solo prod, commit y push a `main`. Vercel dev solo si eligieron ambos. El tag semver y `vercel --prod` esperan otra autorización.

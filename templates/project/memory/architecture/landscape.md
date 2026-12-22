@@ -71,6 +71,20 @@ Design elige **Vercel, GCP o ambos** según el problema — no por “esto es fr
 * Microservicios: **solo con ADR** y justificación de necesidad absoluta
 * Ver: `.cursor/skills/design/architecture-principles.md`
 
+## Seguridad de plataforma
+<!-- Onboard (seed) y Design (si la sección está vacía o cambian repos/CI/datos). -->
+Estados válidos: `activo` | `gap` | `no aplica` | `no verificado`.
+Si el control falta, el estado es `gap`. Si no se pudo comprobar, `no verificado` (también es hueco). No asumas `activo`.
+Mirar **cada** repo de producto. No imprimas valores de variables.
+
+| Control | Estado | Evidencia (sin secretos) | Notas |
+|---------|--------|--------------------------|-------|
+| `secret_scanning` | no verificado | | Secret scanning de GitHub |
+| `push_protection` | no verificado | | Push protection de GitHub |
+| `readonly_db_role` | no verificado | | Rol de base de solo lectura; `no aplica` si el producto no tiene base |
+
+Cada control que no esté `activo` o `no aplica` va también a § Huecos conocidos.
+
 ## 4. Módulos / bounded contexts
 | ID | Nombre | Responsabilidad | Repo/ruta | Estado |
 |----|--------|-----------------|-----------|--------|

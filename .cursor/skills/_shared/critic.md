@@ -62,6 +62,7 @@ Leer BP + landscape + principios ([../design/architecture-principles.md](../desi
 - [ ] BP tiene perfiles y tipo de app (si no → fail hacia Discovery, no inventar)
 - [ ] Hexagonal; microservicio solo con ADR
 - [ ] Nubes solo Vercel/GCP salvo ADR
+- [ ] Seguridad de plataforma: `secret_scanning`, `push_protection`, `readonly_db_role` con estado (`activo` \| `gap` \| `no aplica` \| `no verificado`)
 - [ ] Mermaid secuencia + componentes
 - [ ] UI: kit documentado + mapa a sus componentes, o `ui-designer` skipped con razón
 - [ ] Paths y contratos suficientes para Build
@@ -96,6 +97,7 @@ Gates de [../build/standards.md](../build/standards.md) **más** relectura de to
 - [ ] Mutación: los asserts de negocio matan mutantes (score ≥ umbral); no solo line coverage ≥ 85%
 - [ ] Complejidad: ninguna función nueva/tocada con CCN > 10
 - [ ] SAST sin ERROR/HIGH/CRITICAL in-scope
+- [ ] Gitleaks PASS; Build Report con comando y versión (`--redact=100`); no solo “Sin secretos”
 - [ ] Tabla Gherkin → Playwright PASS o skip justificado
 - [ ] No PASS inventado; no secretos en el árbol
 
@@ -104,12 +106,14 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 ## Onboard
 
 - [ ] Landscape con evidencia (stack, repos, módulos, as-built)
+- [ ] Seguridad de plataforma completada por repo (`secret_scanning`, `push_protection`, `readonly_db_role`); gaps listados
 - [ ] BPs Done solo con rastro en código/docs; Core `YA_EXISTE`
 - [ ] No Design Packages ni Build Reports inventados
 - [ ] Informe ONBOARD lista qué se creó y qué quedó gap
 
 ## Deploy
 
+- [ ] Gitleaks del Build Report en PASS (si no: no hubo push ni deploy)
 - [ ] SHA de producto en `origin/main` (o skip documentado)
 - [ ] URL Vercel **dev** (alias `-dev`) si eligieron ambos ambientes, o skip si eligieron solo prod o no hubo Vercel
 - [ ] Tag `vMAJOR.MINOR.PATCH` en ese SHA y en `origin`, o skip si no hubo Vercel o el usuario no autorizó prod

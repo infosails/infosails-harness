@@ -8,11 +8,11 @@ Complementa TDD y cobertura: no los sustituye. Un test que pasa no justifica un 
 ```text
 tdd-dev (refactor si una función se dispara)
     → coverage-gate
-    → [ sast ∥ mutation ∥ e2e ∥ complexity-gate ]
+    → [ sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate ]
     → integrator
 ```
 
-Corre **después** de cobertura (el código de la historia ya está escrito) y **en paralelo** con sast / mutación / e2e.
+Corre **después** de cobertura (el código de la historia ya está escrito) y **en paralelo** con sast / gitleaks / mutación / e2e.
 
 ## Umbral
 

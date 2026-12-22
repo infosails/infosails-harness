@@ -146,7 +146,7 @@ leads:
     state: memory/processes/build/state.json
     inbox: memory/processes/build/inbox-from-orchestra.json
     outbox: memory/processes/build/outbox-to-orchestra.json
-    internal_agents: [surveyor, planner, tdd-dev, coverage-gate, complexity-gate, sast, mutation, e2e, integrator, critic, scribe]
+    internal_agents: [surveyor, planner, tdd-dev, coverage-gate, complexity-gate, sast, gitleaks, mutation, e2e, integrator, critic, scribe]
     reads: [memory/designs, memory/blueprints, memory/architecture]
     writes: [memory/builds]
     quality_gates:
@@ -155,6 +155,7 @@ leads:
       cyclomatic_max: 10
       tdd: required
       sast: required_blocking_findings_fail
+      gitleaks: required_any_finding_fail
       e2e: playwright_gherkin_required_or_skip
       parallelize: maximize
   onboard-lead:
@@ -174,7 +175,7 @@ leads:
     state: memory/processes/deploy/state.json
     inbox: memory/processes/deploy/inbox-from-orchestra.json
     outbox: memory/processes/deploy/outbox-to-orchestra.json
-    internal_agents: [surveyor, committer, tagger, publisher, gate, critic, scribe]
+    internal_agents: [surveyor, gate, committer, tagger, publisher, critic, scribe]
     reads: [memory/builds, product repos, home git]
     writes: [product repos main, semver tags, vercel dev, vercel production, home git main, memory/deploys]
     contract: git_main_then_vercel_dev_then_semver_tag_then_vercel_prod
@@ -280,6 +281,7 @@ lifecycle:
         cyclomatic_max: 10
         tdd: true
         sast: required_blocking_findings_fail
+        gitleaks: required_any_finding_fail
         e2e: playwright_gherkin_required_or_skip
     - id: onboard
       name: Onboard

@@ -31,6 +31,7 @@ internal_agents:
   - coverage-gate
   - complexity-gate
   - sast
+  - gitleaks
   - mutation
   - e2e
   - integrator

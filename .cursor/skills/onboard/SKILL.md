@@ -29,7 +29,7 @@ Proyecto **ya iniciado** (código + docs) → generar **toda** la memoria que fa
 
 | Artefacto | Acción |
 |-----------|--------|
-| `memory/architecture/landscape.md` + `.json` | Completar desde el repo |
+| `memory/architecture/landscape.md` + `.json` | Completar desde el repo, incluida **Seguridad de plataforma** |
 | Capacidades as-built en landscape | Listar lo construido |
 | `memory/blueprints/` | Un BP **Done** por capacidad mayor |
 | `_index.json` + `backlog.json` | Registrar BPs Done (no Ready) |
@@ -154,13 +154,24 @@ Sin payloads ofensivos; solo lectura de **cada repo** de la lista resuelta:
 - Infra: `vercel.json`, Docker, Terraform, `infra/`, CI  
 - Docs: README, `docs/`, OpenAPI/Swagger, ADRs ya en repo  
 - Tests/e2e como evidencia de comportamiento  
+- Seguridad de plataforma: secret scanning, push protection, rol DB de solo lectura (ver abajo)
 - Ignorar: `node_modules/`, `dist/`, `.git/`, secrets, dumps
+
+### Seguridad de plataforma (obligatorio en el seed)
+
+Por **cada** repo de producto, completar landscape `## Seguridad de plataforma` y `landscape.json` → `security_platform`. Controles: `secret_scanning`, `push_protection`, `readonly_db_role`. Estados: `activo` | `gap` | `no aplica` | `no verificado`.
+
+- Secret scanning: `gh api repos/<owner>/<repo> --jq .security_and_analysis.secret_scanning.status` → `enabled` = `activo`.
+- Push protection: `.security_and_analysis.secret_scanning_push_protection.status` → `enabled` = `activo`.
+- Rol DB solo lectura: hay rol sin escritura y variable tipo `DATABASE_URL_READONLY` documentada (**solo el nombre**). Sin base → `no aplica`.
+- Si falta → `gap`. Si no se pudo comprobar → `no verificado`. No asumas `activo`. No imprimas valores de variables.
+- Cada control que no esté `activo` o `no aplica` va a `gaps` / § Huecos y al informe ONBOARD.
 
 El `synthesizer` fusiona módulos/capacidades cross-repo. Tras el draft: `critic` ([critic.md](../_shared/critic.md)); recién ahí `scribe`.
 
 ## Reglas de materialización (`scribe`)
 
-1. **Landscape** — rellenar resumen, stack, repos, módulos, integraciones, as-built, diagramas Mermaid mínimos. Marcar `maintainer` / changelog con nota `seeded by Onboard Lead`. En stack **design system**: lo que haya en el código (`package.json`, `components.json`, Storybook); si no se ve, dejar vacío — Design pregunta. No asumir `@infosails/design-system`.
+1. **Landscape** — rellenar resumen, stack, repos, módulos, integraciones, as-built, diagramas Mermaid mínimos y **Seguridad de plataforma** (`security_platform`). Marcar `maintainer` / changelog con nota `seeded by Onboard Lead`. En stack **design system**: lo que haya en el código (`package.json`, `components.json`, Storybook); si no se ve, dejar vacío — Design pregunta. No asumir `@infosails/design-system`.
 2. **Blueprints Done** — una capacidad mayor = un BP:
    - ID `BP-{YYYYMMDD}-{SEQ}`
    - **Status:** `Done`
@@ -170,7 +181,7 @@ El `synthesizer` fusiona módulos/capacidades cross-repo. Tras el draft: `critic
    - JSON companion + `_index.json`
 3. **Backlog** — entradas con status `Done` para esos BPs. **No** ponerlos como Ready for Build.
 4. **Huecos** — solo si el código/docs muestran un TODO/WIP claro: un BP `Ready for Build` **por hueco**, o listarlo en landscape `gaps` y preguntar en outbox `status` una vez. Preferir `gaps` en landscape si no está claro.
-5. **Informe** — `memory/onboard/ONBOARD-{YYYYMMDD}-001.md` con conteo de BPs, paths y supuestos.
+5. **Informe** — `memory/onboard/ONBOARD-{YYYYMMDD}-001.md` con conteo de BPs, paths, supuestos y estado de seguridad de plataforma.
 6. **Idempotencia** — si ya hay landscape/BPs Done de un onboard previo: actualizar/merge; no duplicar el mismo capability slug.
 
 ## Outbox `complete`

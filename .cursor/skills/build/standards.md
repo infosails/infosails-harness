@@ -17,7 +17,7 @@ La memoria de TDD **no** es este skill. Es el test en el diff del WP (mismo camb
 
 Antes de marcar `tdd-dev:<WP>` `done`, el Lead corre el crítico de WP ([../_shared/critic.md](../_shared/critic.md)): `git diff` de `writes[]`, `test_files` no vacío, `business_asserts` del Gherkin/Core.
 
-SAST (análisis estático) **no** sustituye el Red de seguridad: el estático lo corre el agente `sast` tras cobertura; ver [sast.md](sast.md).
+SAST (análisis estático) **no** sustituye el Red de seguridad: el estático lo corre el agente `sast` tras cobertura; ver [sast.md](sast.md). El gate de secretos lo corre `gitleaks` en paralelo; ver [gitleaks.md](gitleaks.md).
 
 ## Cobertura
 
@@ -31,10 +31,10 @@ Gate rojo → no `complete`.
 
 ## Complejidad ciclomática
 
-Tras **coverage-gate**, en **paralelo** con sast, mutación y e2e:
+Tras **coverage-gate**, en **paralelo** con sast, gitleaks, mutación y e2e:
 
 ```text
-coverage-gate → [ sast ∥ mutation ∥ e2e ∥ complexity-gate ]
+coverage-gate → [ sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate ]
 ```
 
 - Agente: `complexity-gate` — guía [complexity.md](complexity.md).
@@ -55,17 +55,32 @@ coverage-gate → [ sast ∥ mutation ∥ e2e ∥ complexity-gate ]
 
 ## SAST — análisis estático de seguridad
 
-Tras **coverage-gate**, en **paralelo** con mutación, e2e y complejidad:
+Tras **coverage-gate**, en **paralelo** con Gitleaks, mutación, e2e y complejidad:
 
 ```text
-coverage-gate → [ sast ∥ mutation ∥ e2e ∥ complexity-gate ]
+coverage-gate → [ sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate ]
 ```
 
 - Agente: `sast` — guía [sast.md](sast.md).
 - Default razonable: **Semgrep** (u herramienta ya del repo).
 - Gate rojo si hay hallazgos **ERROR/HIGH/CRITICAL** en el scope de la historia.
-- No sustituye TDD ni mutación; cubre secretos, inyección, misconfig, deps vulnerables.
+- No sustituye TDD ni mutación; cubre inyección, misconfig, deps vulnerables.
 - Si no se puede correr la herramienta → pedir instalación o `blocked` — no fingir PASS.
+
+## Gitleaks — gate de secretos
+
+Tras **coverage-gate**, en **paralelo** con SAST, mutación, e2e y complejidad:
+
+```text
+coverage-gate → [ sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate ]
+```
+
+- Agente: `gitleaks` — guía [gitleaks.md](gitleaks.md).
+- Correr sobre el **diff/historial** y el **árbol** del repo, con `.gitleaks.toml` y `--redact=100`.
+- Cualquier hallazgo → gate rojo.
+- El Build Report registra **PASS/FAIL**, comando y versión. “Sin secretos” solo no cierra el gate.
+- Si no se puede correr → instalar o `blocked` — no fingir PASS.
+- Nunca imprimir el valor de un hallazgo.
 
 ## Paralelismo
 
@@ -139,6 +154,7 @@ Para poder construir y probar (Playwright + Gherkin) necesito:
 - [ ] Complejidad ciclomática: CCN ≤ 10 en funciones nuevas/tocadas
 - [ ] Mutación ejecutada y score ≥ umbral
 - [ ] SAST ejecutado sin hallazgos bloqueantes in-scope (o excepción documentada)
+- [ ] Gitleaks ejecutado (historial/diff + árbol, `--redact=100`) con PASS, comando y versión en el Build Report
 - [ ] E2E Playwright ejecutado mapeando Gherkin, o skip justificado
 - [ ] Cada escenario Gherkin del BP: PASS en Playwright (o N/A justificado)
 - [ ] Guardrails del Design Package respetados

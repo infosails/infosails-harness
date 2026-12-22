@@ -18,7 +18,7 @@ Si existe `playground/harness.project.yaml` → `PROJECT_ROOT = playground/`.
 | discovery | Discovery Lead |
 | bug | Bug Lead |
 | design | Design Lead (hexagonal + Mermaid + ui-designer / kit UI del producto) |
-| build | Build Lead (TDD, cov≥85%, CCN≤10, mutación, SAST, Playwright+Gherkin) |
+| build | Build Lead (TDD, cov≥85%, CCN≤10, mutación, SAST, Gitleaks, Playwright+Gherkin) |
 | onboard | Onboard Lead (hidratar memoria desde proyecto ya iniciado) |
 | deploy | Deploy Lead (git `main`, vercel dev, tag semver, `vercel --prod`; home versiona `memory/`) |
 

@@ -15,6 +15,7 @@ Ver `.cursor/skills/build/standards.md`:
 - Complejidad ciclomática **CCN ≤ 10** (funciones nuevas/tocadas; agente `complexity-gate`)
 - Pruebas de **mutación**
 - **SAST** (análisis estático de seguridad; agente `sast`)
+- **Gitleaks** (gate de secretos; diff/historial + árbol; `--redact=100`; agente `gitleaks`)
 - Work packages **en paralelo** cuando se pueda
 - **E2E** con **Playwright**, escenarios del blueprint en **Gherkin**
 - Garantizar (o **pedir**) lo necesario para correr pruebas: BASE_URL, datos, browsers
@@ -22,7 +23,7 @@ Ver `.cursor/skills/build/standards.md`:
 
 ## Agentes internos
 
-`surveyor` → `planner` → `[tdd-dev ∥ …]` → `coverage-gate` → `[sast ∥ mutation ∥ e2e ∥ complexity-gate]` → `integrator` → `critic` → `scribe`
+`surveyor` → `planner` → `[tdd-dev ∥ …]` → `coverage-gate` → `[sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate]` → `integrator` → `critic` → `scribe`
 
 Cada `∥` = **subagentes en paralelo** (`.cursor/skills/_shared/lead-subagents.md`).  
-SAST: `.cursor/skills/build/sast.md`. Complejidad: `.cursor/skills/build/complexity.md`.
+SAST: `.cursor/skills/build/sast.md`. Gitleaks: `.cursor/skills/build/gitleaks.md`. Complejidad: `.cursor/skills/build/complexity.md`.

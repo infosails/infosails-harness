@@ -24,6 +24,10 @@ __pycache__/
 *.log
 .cursor/debug.log
 
+# Reportes de gitleaks (pueden listar paths; no versionar)
+gitleaks-report.json
+gitleaks-report-*.json
+
 # Playground generado (se crea con ./scripts/playground)
 playground/**
 !playground/README.md

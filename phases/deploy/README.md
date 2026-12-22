@@ -8,10 +8,10 @@
 
 ## Contrato
 
-Antes de git y de Vercel, preguntar si es **dev y prod** o **solo prod**. Dev (`vercel deploy --yes` sin `--prod`, alias `-dev`) solo si eligieron ambos. **Prod** (tag `vX.Y.Z` y `vercel --prod`) solo con una autorización aparte. El home versiona `memory/` y no se taguea.
+Antes de git y de Vercel, el Build Report debe tener Gitleaks en **PASS** (si no: no push ni deploy). Después preguntar si es **dev y prod** o **solo prod**. Dev (`vercel deploy --yes` sin `--prod`, alias `-dev`) solo si eligieron ambos. **Prod** (tag `vX.Y.Z` y `vercel --prod`) solo con una autorización aparte. El home versiona `memory/` y no se taguea.
 
 ## Agentes internos
 
-`surveyor` → ambientes → `[committer producto ∥]` → `gate` git → `[publisher:dev ∥]` → `gate` dev → autorización → `[tagger ∥]` → `gate` tag → `[publisher:prod ∥]` → `gate` prod → `scribe` → `committer` home → `gate` home
+`surveyor` → `gate:gitleaks` → ambientes → `[committer producto ∥]` → `gate` git → `[publisher:dev ∥]` → `gate` dev → autorización → `[tagger ∥]` → `gate` tag → `[publisher:prod ∥]` → `gate` prod → `scribe` → `committer` home → `gate` home
 
 Git: `.cursor/skills/deploy/git.md`. Vercel: `.cursor/skills/deploy/vercel.md`.

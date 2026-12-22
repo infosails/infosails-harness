@@ -1,6 +1,6 @@
 # Vercel — dev y después producción
 
-El Deploy Lead publica en **dos fases**, después de pushear `main` en el git de producto.
+El Deploy Lead publica en **dos fases**, después de pushear `main` en el git de producto. Sin Gitleaks **PASS** en el Build Report no hay push ni estas fases.
 
 1. **Dev** — solo si el usuario eligió dev y prod. Deployment sin `--prod` (preview de Vercel).
 2. **Prod** — solo después de la autorización y del tag semver en `origin` ([git.md](git.md)): `vercel --prod`. Si eligió solo prod, no hay fase dev.

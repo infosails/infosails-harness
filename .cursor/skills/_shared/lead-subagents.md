@@ -90,9 +90,9 @@ Ejemplos (van en cada `graph.yaml`):
 | Discovery | `interviewer` (human) ∥ `user-scout` ∥ `inventory-scout` → `critic` → `scribe` |
 | Bug | `triager` (human) ∥ `repro-scout` → `critic` → `scribe` |
 | Design | `surveyor` → `architect` ∥ `ui-designer` → `critic` → `scribe` |
-| Build | `surveyor` → `planner` → `tdd-dev:*` (según `depends_on`/`writes`) → `coverage-gate` → `sast` ∥ `mutation` ∥ `e2e` ∥ `complexity-gate` → `integrator` → `critic` → `scribe` |
+| Build | `surveyor` → `planner` → `tdd-dev:*` (según `depends_on`/`writes`) → `coverage-gate` → `sast` ∥ `gitleaks` ∥ `mutation` ∥ `e2e` ∥ `complexity-gate` → `integrator` → `critic` → `scribe` |
 | Onboard | `code-surveyor` ∥ `capability-scout` ∥ `docs-scout` → `synthesizer` → `critic` → `scribe` |
-| Deploy | `surveyor` → `choose:targets` (human) → `committer:<repo>` ∥ … → `gate:git` → `publisher:dev:<app>` ∥ … → `gate:vercel:dev` → `approve:prod` (human) → `tagger:<repo>` ∥ … → `gate:tag` → `publisher:prod:<app>` ∥ … → `gate:vercel:prod` → `critic` → `scribe` → `committer:home` → `gate:home` |
+| Deploy | `surveyor` → `gate:gitleaks` → `choose:targets` (human) → `committer:<repo>` ∥ … → `gate:git` → `publisher:dev:<app>` ∥ … → `gate:vercel:dev` → `approve:prod` (human) → `tagger:<repo>` ∥ … → `gate:tag` → `publisher:prod:<app>` ∥ … → `gate:vercel:prod` → `critic` → `scribe` → `committer:home` → `gate:home` |
 
 ## Estado de nodo / rol
 

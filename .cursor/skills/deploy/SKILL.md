@@ -56,29 +56,31 @@ Bump semver: `constraints` del inbox (`semver_bump=patch|minor|major`) o el pedi
 1. Leer inbox (`start` | `resume` | `abort`).
 2. En `start`, copiar [graph.yaml](graph.yaml) a `state.graph` (nodos `idle`), aunque ya hubiera un grafo. `resume` no lo reemplaza.
 3. Resolver BR en focus (y DS/BP). Sin BR → `blocked` pidiendo Build.
-4. Anunciar: `Deploy Lead activo — primero pregunto si es dev y prod, o solo prod.`
+4. Leer el gate **Gitleaks** del Build Report. Si no está **PASS** (FAIL, no corrido, o falta evidencia de comando/versión) → `blocked`. **No** push. **No** Vercel. **No** tag.
+5. Anunciar: `Deploy Lead activo — primero pregunto si es dev y prod, o solo prod.`
 
 ## Agentes internos
 
 | Orden | Agente | Rol | kind |
 |-------|--------|-----|------|
 | 1 | `surveyor` | Gits + Vercel; instanciar committer / publisher:dev / tagger / publisher:prod | serial |
-| 2 | `choose:targets` | Preguntar dev+prod o solo prod. El Lead lo encarna. Antes de git y de Vercel | human |
-| 3 | `committer` | Commit + merge a `main` + push | parallel por git de **producto** |
-| 4 | `gate:git` | SHA en `origin/main`; sin secretos; no `--force` | gate |
-| 5 | `publisher:dev` | `vercel deploy --yes` sin `--prod`, luego alias `-dev`. Solo si eligieron ambos | parallel por app Vercel |
-| 6 | `gate:vercel:dev` | Alias `-dev` apunta al deployment; exit 0 | gate |
-| 7 | `approve:prod` | Pedir autorización de prod. El Lead lo encarna | human |
-| 8 | `tagger` | Tag `vX.Y.Z` anotado + push del tag | parallel por git de **producto** |
-| 9 | `gate:tag` | Tag en `origin` sobre el SHA de `main` | gate |
-| 10 | `publisher:prod` | `vercel --prod --yes` | parallel por app Vercel |
-| 11 | `gate:vercel:prod` | URL de producción; exit 0 | gate |
-| 12 | `critic` | SHA + tag + URLs o skip; sin secretos | gate |
-| 13 | `scribe` | Deploy Report (SHAs + tag + URLs) | serial |
-| 14 | `committer:home` | Tras el DR: commit + push del home | serial |
-| 15 | `gate:home` | SHA del home en `origin/main` | gate |
+| 2 | `gate:gitleaks` | Build Report: Gitleaks PASS con evidencia. Si no, no push ni deploy | gate |
+| 3 | `choose:targets` | Preguntar dev+prod o solo prod. El Lead lo encarna. Antes de git y de Vercel | human |
+| 4 | `committer` | Commit + merge a `main` + push | parallel por git de **producto** |
+| 5 | `gate:git` | SHA en `origin/main`; sin secretos; no `--force` | gate |
+| 6 | `publisher:dev` | `vercel deploy --yes` sin `--prod`, luego alias `-dev`. Solo si eligieron ambos | parallel por app Vercel |
+| 7 | `gate:vercel:dev` | Alias `-dev` apunta al deployment; exit 0 | gate |
+| 8 | `approve:prod` | Pedir autorización de prod. El Lead lo encarna | human |
+| 9 | `tagger` | Tag `vX.Y.Z` anotado + push del tag | parallel por git de **producto** |
+| 10 | `gate:tag` | Tag en `origin` sobre el SHA de `main` | gate |
+| 11 | `publisher:prod` | `vercel --prod --yes` | parallel por app Vercel |
+| 12 | `gate:vercel:prod` | URL de producción; exit 0 | gate |
+| 13 | `critic` | SHA + tag + URLs o skip; Gitleaks PASS; sin secretos | gate |
+| 14 | `scribe` | Deploy Report (SHAs + tag + URLs) | serial |
+| 15 | `committer:home` | Tras el DR: commit + push del home | serial |
+| 16 | `gate:home` | SHA del home en `origin/main` | gate |
 
-Ambientes primero; después git; dev solo si eligieron ambos; autorización; tag; prod; `critic` antes de `scribe`; home al final. El `surveyor` rewirea el grafo ([graph.md](../_shared/graph.md)). `choose:targets` y `approve:prod` no son subagentes.
+Gitleaks PASS primero; después ambientes; después git; dev solo si eligieron ambos; autorización; tag; prod; `critic` antes de `scribe`; home al final. El `surveyor` rewirea el grafo ([graph.md](../_shared/graph.md)). `choose:targets` y `approve:prod` no son subagentes.
 
 ## Ambientes
 
@@ -130,6 +132,24 @@ Si eligieron solo prod:
 
 En `resume`, lee la respuesta nueva. No recopies el grafo.
 
+## Gate Gitleaks
+
+Antes de preguntar ambientes, de commit, de push y de Vercel:
+
+- El Build Report en focus debe traer el gate Gitleaks en **PASS**, con comando y versión.
+- FAIL, no corrido, o evidencia ausente → outbox `blocked` (`blocked_reason: gitleaks_gate`). No git. No Vercel. No tag.
+- “Sin secretos” sin PASS/FAIL, comando y versión **no** cuenta como PASS.
+
+```json
+{
+  "event": "blocked",
+  "process": "deploy",
+  "summary": "Gitleaks no está en PASS en el Build Report",
+  "blocked_reason": "gitleaks_gate",
+  "next_hint": "build"
+}
+```
+
 ## Surveyor
 
 Leer BR, DS, landscape `repositories` e infra. Armar:
@@ -145,9 +165,15 @@ Por cada target Vercel: ¿CLI? ¿`.vercel/`? ¿`VERCEL_TOKEN` o `vercel whoami`?
 Vercel en landscape pero sin link/token → `blocked` pidiendo `vercel link` y/o `VERCEL_TOKEN` (no adivinar).  
 Sin target Vercel → seguir; `choose:targets`, `gate:vercel:dev`, `approve:prod`, `gate:tag` y `gate:vercel:prod` en `skipped` (no publishers, no taggers, no preguntas). Con Vercel, `choose:targets` y `approve:prod` no se saltean. Los `publisher:dev` se instancian igual: si el usuario elige solo prod, `choose:targets` los marca `skipped`.
 
-**Antes de marcar `surveyor` `done`:** si hay Vercel, instanciar `committer:<repo_id>`, `publisher:dev:<app_id>`, `tagger:<repo_id>` (producto, no home) y `publisher:prod:<app_id>`; rewirear aristas ([graph.md](../_shared/graph.md)). Los committers quedan **después** de `choose:targets`.
+**Antes de marcar `surveyor` `done`:** comprobar Gitleaks PASS en el BR (si no, `blocked`; no instanciar committers). Si hay Vercel, instanciar `committer:<repo_id>`, `publisher:dev:<app_id>`, `tagger:<repo_id>` (producto, no home) y `publisher:prod:<app_id>`; rewirear aristas ([graph.md](../_shared/graph.md)). Los committers quedan **después** de `choose:targets`. `gate:gitleaks` queda **antes** de `choose:targets`.
 
 ## Gate
+
+Gitleaks (antes de git y de Vercel):
+
+- [ ] Build Report trae gate Gitleaks **PASS**
+- [ ] Evidencia: comando, versión, `--redact=100`
+- [ ] Si FAIL / no corrido / evidencia ausente → no push, no deploy
 
 Git:
 
@@ -185,7 +211,7 @@ Si falló solo el home → `blocked` parcial (producto + dev + tag + prod ok; me
 
 ## critic
 
-[critic.md](../_shared/critic.md) § Deploy. SHA + tag + URLs o skip; sin secretos. Luego `scribe`.
+[critic.md](../_shared/critic.md) § Deploy. SHA + tag + URLs o skip; Gitleaks PASS en el BR; sin secretos. Luego `scribe`.
 
 ## Scribe
 
@@ -209,7 +235,8 @@ Si falló solo el home → `blocked` parcial (producto + dev + tag + prod ok; me
 
 ## Reglas
 
-- Orden: **ambientes → git producto → vercel dev si eligieron ambos → autorización → tag semver → vercel --prod → informe → git home**.
+- Orden: **Gitleaks PASS en el BR → ambientes → git producto → vercel dev si eligieron ambos → autorización → tag semver → vercel --prod → informe → git home**.
+- Si Gitleaks no está PASS (falló, no se corrió, o falta evidencia) → no push y no deploy.
 - “Solo prod” salta dev y el alias. Igual hace falta un sí antes del tag.
 - Prod no arranca solo porque eligieron ambos. Hace falta el sí de `approve:prod`.
 - No fingir dev ni prod. No force-push. No mover tags. No commitear secretos.

@@ -12,6 +12,7 @@
     "coverage",
     "mutation",
     "sast",
+    "gitleaks",
     "complexity",
     "e2e",
     "gates",
@@ -93,6 +94,29 @@
         }
       }
     },
+    "gitleaks": {
+      "type": "object",
+      "required": ["executed", "passed", "tool", "version", "command"],
+      "properties": {
+        "executed": { "type": "boolean" },
+        "passed": { "type": "boolean" },
+        "tool": { "type": "string", "const": "gitleaks" },
+        "version": { "type": "string" },
+        "command": { "type": "string" },
+        "redact": { "type": "integer", "const": 100 },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule": { "type": "string" },
+              "path": { "type": "string" },
+              "commit": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
     "sast": {
       "type": "object",
       "required": ["executed", "passed", "tool"],
@@ -147,6 +171,7 @@
         "complexity": { "type": "boolean" },
         "mutation": { "type": "boolean" },
         "sast": { "type": "boolean" },
+        "gitleaks": { "type": "boolean" },
         "e2e": { "type": "boolean" },
         "testability": { "type": "boolean" },
         "guardrails": { "type": "boolean" },

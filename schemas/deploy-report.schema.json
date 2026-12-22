@@ -17,6 +17,10 @@
     "id": { "type": "string", "pattern": "^DR-[0-9]{8}-[0-9]{3}$" },
     "title": { "type": "string" },
     "build_report_id": { "type": ["string", "null"] },
+    "gitleaks_gate": {
+      "type": ["string", "null"],
+      "enum": ["PASS", "FAIL", "not_run", "missing_evidence", null]
+    },
     "design_package_id": { "type": ["string", "null"] },
     "blueprint_id": { "type": ["string", "null"] },
     "bug_id": { "type": ["string", "null"] },
