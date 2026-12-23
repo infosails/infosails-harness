@@ -36,11 +36,11 @@ Deploy = **git a `main`**, después Vercel según lo que el usuario elija:
 1. **Ambientes** — antes de commit, push o Vercel, preguntar si va a **dev y prod** o **solo prod**. El pedido inicial de Deploy no elige.
 2. **Repos de producto** — commit + `git push origin main`.
 3. **Fase dev** — solo si eligieron ambos: `vercel deploy --yes` **sin** `--prod` y alias `-dev` ([vercel.md](vercel.md)). Solo prod: esta fase va `skipped`.
-4. **Autorización de prod** — preguntar siempre antes del tag. Con dev, incluye la URL. Sin un sí explícito, no hay tag ni `vercel --prod`. Elegir “solo prod” no es ese sí.
-5. **Fase prod** — solo tras ese sí: tag semver anotado en ese SHA, push del tag, y **después** `vercel --prod --yes`.
+4. **Autorización de prod** — preguntar siempre antes del tag. Con dev, incluye la URL. Sin un sí explícito, no hay tag ni publicación de prod. Elegir “solo prod” no es ese sí.
+5. **Fase prod** — solo tras ese sí: tag semver anotado en ese SHA y push del tag. Si el repo tiene `.github/workflows/deploy-production.yml`, **solo** GitHub Actions publica al pushear el tag: **no** corras `vercel --prod` además. Si no hay ese workflow: `vercel --prod --yes`. Smoke contra el alias de producción, no contra la URL única con hash.
 6. **Home** (`PROJECT_ROOT`) — commit + push de `memory/` (incluye el Deploy Report).
 
-Si eligieron ambos, prod no arranca cuando dev falló. `vercel --prod` no arranca si el tag no está en `origin`.
+Si eligieron ambos, prod no arranca cuando dev falló. La publicación de prod (Actions o `vercel --prod`) no arranca si el tag no está en `origin`.
 
 Si un path de producto **es** el home, un solo push git (no duplicar). El home **no** se publica en Vercel y **no** se taguea.
 
@@ -74,7 +74,7 @@ Bump semver: `constraints` del inbox (`semver_bump=patch|minor|major`) o el pedi
 | 8 | `approve:prod` | Pedir autorización de prod. El Lead lo encarna | human |
 | 9 | `tagger` | Tag `vX.Y.Z` anotado + push del tag | parallel por git de **producto** |
 | 10 | `gate:tag` | Tag en `origin` sobre el SHA de `main` | gate |
-| 11 | `publisher:prod` | `vercel --prod --yes` | parallel por app Vercel |
+| 11 | `publisher:prod` | Prod: Actions si hay `deploy-production.yml`; si no, `vercel --prod --yes` | parallel por app Vercel |
 | 12 | `gate:vercel:prod` | URL de producción; exit 0; smoke post-deploy PASS | gate |
 | 13 | `critic` | SHA + tag + URLs o skip; Gitleaks PASS; sin secretos | gate |
 | 14 | `scribe` | Deploy Report (SHAs + tag + URLs) | serial |
@@ -198,9 +198,10 @@ Tag (solo con un sí en `approve:prod`):
 
 Prod (solo si el tag ya está en `origin`):
 
-- [ ] `vercel --prod --yes` exit 0
-- [ ] URL de producción en el DR
-- [ ] Smoke post-deploy PASS (health/system; esquema si hay base; 500/503/desajuste = fail)
+- [ ] Si hay `deploy-production.yml`: solo GitHub Actions publicó; no hubo `vercel --prod`
+- [ ] Si no hay ese workflow: `vercel --prod --yes` exit 0
+- [ ] URL de producción en el DR = alias/dominio estable, no host único con hash
+- [ ] Smoke post-deploy PASS contra ese alias (health/system; esquema si hay base; 500/503/desajuste = fail)
 - [ ] Auth por `VERCEL_TOKEN` o sesión; no `--token` en el comando
 
 Si `main` está protegida → `blocked` git (no Vercel, no tag).  
@@ -239,7 +240,8 @@ Si falló solo el home → `blocked` parcial (producto + dev + tag + prod ok; me
 
 ## Reglas
 
-- Orden: **Gitleaks PASS en el BR → ambientes → git producto → vercel dev si eligieron ambos → autorización → tag semver → vercel --prod → smoke post-deploy → informe → git home**.
+- Orden: **Gitleaks PASS en el BR → ambientes → git producto → vercel dev si eligieron ambos → autorización → tag semver → publicar prod (Actions si hay `deploy-production.yml`; si no, `vercel --prod`) → smoke post-deploy en el alias → informe → git home**.
+- Si el repo tiene `deploy-production.yml`, no corras `vercel --prod` además del workflow.
 - Si Gitleaks no está PASS (falló, no se corrió, o falta evidencia) → no push y no deploy.
 - “Solo prod” salta dev y el alias. Igual hace falta un sí antes del tag.
 - Prod no arranca solo porque eligieron ambos. Hace falta el sí de `approve:prod`.

@@ -5,7 +5,7 @@
 > **Blueprint / Bug:** [BP-ID | BUG-ID]
 > **Status:** Live | On main | Blocked
 > **Creado por:** Deploy Lead
-> **Contrato:** git `main`, vercel dev (sin `--prod`), tag semver, `vercel --prod`
+> **Contrato:** git `main`, vercel dev (sin `--prod`), tag semver, prod (Actions si hay `deploy-production.yml`; si no, `vercel --prod`)
 > **Bump:** patch | minor | major
 
 ## 1. Resumen
@@ -40,7 +40,7 @@ Deployment sin `--prod`. El alias es el host de producción con `-dev` al final 
 
 ## 4. Tag semver
 
-Anotado sobre el SHA de `main`, pusheado a `origin` **antes** de `vercel --prod`. El home no se taguea.
+Anotado sobre el SHA de `main`, pusheado a `origin` **antes** de publicar prod. El home no se taguea.
 
 | Repo ID | Tag | SHA | Bump | En origin |
 |---------|-----|-----|------|-----------|
@@ -48,11 +48,11 @@ Anotado sobre el SHA de `main`, pusheado a `origin` **antes** de `vercel --prod`
 
 ## 5. Vercel (producción)
 
-| App | Path | URL producción | CLI | Smoke | Nota |
-|-----|------|----------------|-----|-------|------|
-| | | https://… | `vercel --prod --yes` | PASS / FAIL / skipped | o skipped: no es Vercel / sin link |
+| App | Path | URL producción (alias) | Publicación | Smoke | Nota |
+|-----|------|------------------------|-------------|-------|------|
+| | | https://… | Actions `deploy-production.yml` \| `vercel --prod --yes` | PASS / FAIL / skipped | o skipped: no es Vercel / sin link |
 
-Smoke: health/system y, si hay base, esquema. 500, 503 o desajuste → FAIL. Sin PASS no es Live.
+La URL es el alias/dominio estable, no el host único con hash. Smoke: health/system y, si hay base, esquema. 500, 503 o desajuste → FAIL. Sin PASS no es Live.
 
 ## 6. Git (home — memoria del producto)
 
@@ -65,7 +65,9 @@ El repo donde corre el harness (`harness.project.yaml` + `memory/`). No se publi
 ## 7. Qué no hizo este proceso
 
 * No hizo push ni deploy si el gate Gitleaks del Build Report no estaba en PASS.
-* No `vercel --prod` antes del tag.
+* No publicó prod antes del tag.
+* No corrió `vercel --prod` si `deploy-production.yml` ya publica al pushear el tag.
+* No hizo smoke contra la URL única del deployment (SSO).
 * No dejó el deployment de dev sin el alias `-dev`.
 * No trató el alias `-dev` como producción.
 * No `gcloud` publish salvo pedido y landscape GCP.

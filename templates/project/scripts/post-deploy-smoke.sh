@@ -8,9 +8,17 @@ fail() {
   exit 1
 }
 
-BASE_URL="${PRODUCTION_URL:-${BASE_URL:-}}"
-[[ -n "$BASE_URL" ]] || fail "falta PRODUCTION_URL (URL de producción, sin secretos)"
+BASE_URL="${PRODUCTION_URL:-${PRODUCTION_BASE_URL:-${BASE_URL:-}}}"
+[[ -n "$BASE_URL" ]] || fail "falta PRODUCTION_URL o PRODUCTION_BASE_URL (dominio/alias de producción, sin secretos). No uses la URL única del deployment."
 BASE_URL="${BASE_URL%/}"
+
+# La URL única con hash (p. ej. app-<hash>-team.vercel.app) suele responder 302 a SSO.
+host="${BASE_URL#https://}"
+host="${host#http://}"
+host="${host%%/*}"
+if [[ "$host" =~ -[a-z0-9]{9}\.vercel\.app$ ]] || [[ "$host" =~ -[a-z0-9]{9}-[a-z0-9-]+\.vercel\.app$ ]]; then
+  fail "PRODUCTION_URL es la URL única del deployment (SSO). Usa vars.PRODUCTION_BASE_URL o el alias de producción."
+fi
 
 HEALTH_PATH="${HEALTH_PATH:-/api/system/health}"
 SCHEMA_PATH="${SCHEMA_CHECK_PATH:-}"

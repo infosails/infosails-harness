@@ -1,8 +1,11 @@
 # Deploy de producción en Vercel cuando se pushea un tag semver (vX.Y.Z).
-# El Deploy Lead de InfoSails crea y pushea el tag; este workflow publica y
-# después corre el smoke obligatorio (health/system y, si hay base, esquema).
+# En repos con este workflow, la publicación a producción la hace SOLO
+# GitHub Actions al pushear el tag. El Deploy Lead no corre vercel --prod
+# además, para no publicar dos veces.
 # Secretos del repo (solo nombres): VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+# Variable de repo (recomendada): PRODUCTION_BASE_URL = dominio/alias de producción.
 # Opcional: SYSTEM_CHECK_SECRET si el health/system exige Bearer.
+# El smoke NO usa la URL única del deployment (SSO / 302).
 # No imprimir valores. El tag deploy no corre migraciones: aplicarlas antes
 # o durante el deploy solo con un flujo explícito y aprobado.
 name: Deploy production
@@ -10,7 +13,7 @@ name: Deploy production
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
 
 concurrency:
   group: production-deploy-${{ github.repository }}
@@ -46,15 +49,27 @@ jobs:
 
       - name: Deploy
         id: deploy
+        env:
+          PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
         run: |
           set -euo pipefail
           output_file="$(mktemp)"
+          trap 'rm -f "$output_file"' EXIT
           vercel deploy --prod --yes | tee "$output_file"
           if ! grep -Eq 'https://' "$output_file"; then
             echo "Vercel no devolvió una URL de deploy" >&2
             exit 1
           fi
-          url="$(grep -Eo 'https://[^[:space:]]+' "$output_file" | tail -n 1)"
+          url=""
+          if [[ -n "${PRODUCTION_BASE_URL:-}" ]]; then
+            url="${PRODUCTION_BASE_URL}"
+          else
+            url="$(grep -E '^[[:space:]]*Aliased:' "$output_file" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 || true)"
+          fi
+          if [[ -z "$url" ]]; then
+            echo "No hay URL de producción estable. Configura vars.PRODUCTION_BASE_URL o el alias de producción del proyecto. No uses la URL única del deployment (SSO)." >&2
+            exit 1
+          fi
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
       - name: Smoke post-deploy

@@ -594,7 +594,7 @@ Deploy pregunta los ambientes y después commitea y pushea a **`main`**:
 2. **Repos de producto** — el código en `main`.
 3. **Dev** — solo si eligieron ambos: `vercel deploy --yes` **sin** `--prod`, y alias de esa URL al host de producción con `-dev` al final (`acme.vercel.app` → `acme-dev.vercel.app`).
 4. **Autorización** — pregunta si haces el tag y `vercel --prod`. Si hubo dev, muestra esa URL. Elegir “solo prod” no alcanza.
-5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag) y, después, `vercel --prod --yes`. Tras prod, smoke de health/system (y esquema si hay base). 500, 503 o desajuste → no Live.
+5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag). Si el repo tiene `deploy-production.yml`, solo GitHub Actions publica; si no, `vercel --prod --yes`. Tras prod, smoke contra el alias de health/system (y esquema si hay base). 500, 503 o desajuste → no Live.
 6. **Home** — `memory/` (el informe DR va en ese commit). No se publica en Vercel y no se taguea.
 
 Bump por defecto: **patch** (`v1.2.3` → `v1.2.4`). Si no hay tags, el primero es `v0.1.0` (`v1.0.0` si pides `major`). Di `minor` o `major` al activar Deploy si quieres otro salto.

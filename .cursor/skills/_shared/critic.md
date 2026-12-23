@@ -123,7 +123,9 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 - [ ] URL Vercel **dev** (alias `-dev`) si eligieron ambos ambientes, o skip si eligieron solo prod o no hubo Vercel
 - [ ] Tag `vMAJOR.MINOR.PATCH` en ese SHA y en `origin`, o skip si no hubo Vercel o el usuario no autorizó prod
 - [ ] URL Vercel **prod** solo después de la autorización y del tag, o skip documentado
-- [ ] Smoke post-deploy PASS en prod (health/system; esquema si hay base), o skip si no hubo Vercel
-- [ ] No hay tag ni `vercel --prod` si `approve:prod` no está `done` con un sí explícito
+- [ ] URL de prod es el alias/dominio estable, no la URL única con hash
+- [ ] Si hay `deploy-production.yml`: no hubo `vercel --prod` además del workflow del tag
+- [ ] Smoke post-deploy PASS contra el alias (health/system; esquema si hay base), o skip si no hubo Vercel
+- [ ] No hay tag ni publicación de prod si `approve:prod` no está `done` con un sí explícito
 - [ ] Sin `--force` (commits ni tags); sin secretos en el DR
 - [ ] Home **después** del DR; el home no está tagueado; playground-kit no pusheado

@@ -18,7 +18,7 @@ No duplicar: si un producto tiene `path` igual al home, un solo ciclo git.
 3. Producto: commit + push a `main` (en paralelo si hay varios gits).
 4. **Fase dev:** solo si eligieron ambos. `vercel deploy --yes` sin `--prod` ([vercel.md](vercel.md)).
 5. **Autorización** de prod. Sin un sí explícito, no hay tag. “Solo prod” no es ese sí.
-6. **Fase prod:** tag semver en ese SHA + push del tag; después `vercel --prod --yes`.
+6. **Fase prod:** tag semver en ese SHA + push del tag. Si hay `deploy-production.yml`, solo Actions publica. Si no, `vercel --prod --yes`.
 7. Escribir el Deploy Report en `memory/deploys/` (SHAs + tag + URLs).
 8. Home (incluye ese DR y el resto de `memory/`). El home no lleva tag de release.
 
@@ -76,7 +76,7 @@ Comprobar:
 
 Si el nombre ya existe y apunta a **otro** SHA → `blocked`. No uses `--force` ni borres el tag anterior.
 
-El tag tiene que estar en `origin` **antes** de `vercel --prod`.
+El tag tiene que estar en `origin` **antes** de publicar prod (workflow de tag o `vercel --prod`).
 
 ## Home vs playground del kit
 

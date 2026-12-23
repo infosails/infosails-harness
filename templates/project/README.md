@@ -14,7 +14,7 @@ Lo que hay que construir/corregir vive en `memory/` (resultado de Discovery/Bug)
 - `memory/lessons/` — lecciones de calidad entre procesos
 - `memory/director-state.json` — estado de procesos (solo el Director)
 
-El Director activa fases y delega (Discovery → Design → Build → Deploy). Deploy pushea `main`, publica Vercel sin `--prod`, taguea semver y publica con `vercel --prod`. Tras prod corre el smoke de health/system (y esquema si hay base).
+El Director activa fases y delega (Discovery → Design → Build → Deploy). Deploy pushea `main`, publica Vercel sin `--prod`, taguea semver y publica prod (Actions si hay `deploy-production.yml`; si no, `vercel --prod`). Tras prod corre el smoke contra el alias de health/system (y esquema si hay base).
 
 ## Cómo trabajar
 

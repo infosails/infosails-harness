@@ -3,7 +3,7 @@
 El Deploy Lead publica en **dos fases**, después de pushear `main` en el git de producto. Sin Gitleaks **PASS** en el Build Report no hay push ni estas fases.
 
 1. **Dev** — solo si el usuario eligió dev y prod. Deployment sin `--prod` (preview de Vercel).
-2. **Prod** — solo después de la autorización y del tag semver en `origin` ([git.md](git.md)): `vercel --prod`. Si eligió solo prod, no hay fase dev.
+2. **Prod** — solo después de la autorización y del tag semver en `origin` ([git.md](git.md)). Si el repo tiene `.github/workflows/deploy-production.yml`, **solo** GitHub Actions publica al pushear el tag: **no** corras `vercel --prod` además. Si no hay ese workflow: `vercel --prod`. Si eligió solo prod, no hay fase dev.
 
 Solo aplica a deployables en **Vercel** (landscape / DS / `.vercel`). El **home** (`memory/`) no se publica. Backends solo-GCP: skip de **ambas** fases y del tag; documentar en el DR.
 
@@ -72,24 +72,30 @@ Si el deploy ok y el alias falla (dominio ajeno, nombre tomado, dominio custom q
 
 Solo con `approve:prod` en sí y `gate:tag` verde (tag `vX.Y.Z` en `origin` sobre el SHA de `main`).
 
+**Si existe** `.github/workflows/deploy-production.yml` (o equivalente que publica al pushear `v*.*.*`): la publicación la hace **solo** GitHub Actions. No corras `vercel --prod`. Espera a que el workflow termine; si falla, no fingir Live.
+
+**Si no existe** ese workflow:
+
 ```bash
 cd <path-del-app-vercel>
 vercel pull --yes --environment=production
-URL=$(vercel --prod --yes)
+vercel --prod --yes
 ```
 
-`URL` sale por stdout. Anotarla en el DR como producción.
+La URL de producción del DR es el **alias/dominio estable**, no la URL única con hash. Resolver: `PRODUCTION_BASE_URL` / landscape, o la línea `Aliased:` de la CLI. Si no hay alias, `blocked`: no inventes la URL ni uses el host único (SSO / 302).
 
-Si el build remoto falla, no fingir Live. Outbox `blocked` parcial: `main` + URL dev + tag; prod no.
+Si el build remoto o el workflow fallan, no fingir Live. Outbox `blocked` parcial: `main` + URL dev + tag; prod no.
 
 ### Smoke post-deploy (obligatorio)
 
-Tras `vercel --prod` en verde, validar health/system de esa URL de producción. Si el proyecto usa base, validar alineación de esquema. **Fallar** si hay 500, 503 o desajuste de esquema. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+Tras prod en verde, validar health/system del **alias de producción**. Si el proyecto usa base, validar alineación de esquema. **Fallar** si hay 500, 503 o desajuste de esquema. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
 
-El workflow de producción del repo (`.github/workflows/deploy-production.yml` o equivalente) debe tener el mismo paso después del deploy. Plantilla: `templates/project/.github/workflows/deploy-production.yml` y `scripts/post-deploy-smoke.sh`.
+No pegarle a la URL única del deployment: con Standard Protection responde 302 a SSO.
+
+El workflow de producción del repo debe tener el mismo paso después del deploy. Plantilla: `templates/project/.github/workflows/deploy-production.yml` y `scripts/post-deploy-smoke.sh`.
 
 ```bash
-PRODUCTION_URL="$URL" HEALTH_PATH=/api/system/health scripts/post-deploy-smoke.sh
+PRODUCTION_URL="$ALIAS_PROD" HEALTH_PATH=/api/system/health scripts/post-deploy-smoke.sh
 ```
 
 Ajustar `HEALTH_PATH` / `HAS_DATABASE` / `SCHEMA_CHECK_PATH` a lo documentado en el landscape. No imprimir secretos. Sin smoke PASS no hay Live.
@@ -109,10 +115,11 @@ Dev:
 Prod:
 
 - [ ] Hubo un sí explícito en `approve:prod` después de la URL de dev
-- [ ] El tag semver ya estaba en `origin` antes de este comando
-- [ ] `vercel --prod --yes` terminó 0
-- [ ] Hay URL de producción
-- [ ] Smoke post-deploy PASS (health/system; esquema si hay base; falla 500/503/desajuste)
+- [ ] El tag semver ya estaba en `origin` antes de publicar
+- [ ] Si hay `deploy-production.yml`: publicó solo GitHub Actions; no se corrió `vercel --prod`
+- [ ] Si no hay ese workflow: `vercel --prod --yes` terminó 0
+- [ ] Hay URL de producción = alias/dominio estable, no el host único con hash
+- [ ] Smoke post-deploy PASS contra ese alias (health/system; esquema si hay base; falla 500/503/desajuste)
 - [ ] El workflow de producción tiene el paso post-deploy, o gap documentado y no se afirma Live
 - [ ] No se usó `--token` en la línea de comando
 - [ ] No se publicó el home InfoSails
@@ -124,6 +131,8 @@ Opcional: `vercel inspect <url>` para confirmar el target (`preview` en dev, `pr
 - Tratar la URL de dev o el alias `-dev` como producción
 - Dejar el deployment de dev sin el alias `-dev`
 - Correr `vercel --prod` antes del tag semver, sin el sí de `approve:prod`, o saltarse la fase dev
+- Correr `vercel --prod` si el repo ya publica prod con `deploy-production.yml` al pushear el tag
+- Hacer smoke contra la URL única del deployment (SSO / 302)
 - `gcloud run deploy` salvo que el landscape del **mismo** artefacto sea GCP y el usuario lo pida
 - Inventar una URL
 - Saltar el push a `main` y publicar igual (el git va primero)

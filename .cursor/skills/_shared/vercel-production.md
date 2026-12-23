@@ -16,13 +16,33 @@ En el workflow de producción (`.github/workflows/deploy-production.yml` o el eq
 2. Si el proyecto usa base de datos, valide que el esquema vivo coincide con el que el código espera.
 3. **Falle el workflow** si algún endpoint responde **500**, **503**, o si hay **desajuste de esquema**.
 
-El Deploy Lead, tras `vercel --prod`, corre el mismo criterio contra la URL de producción y lo anota en el Deploy Report. Sin smoke en PASS no se afirma Live.
+El Deploy Lead corre el mismo criterio contra el **dominio/alias de producción** y lo anota en el Deploy Report. Sin smoke en PASS no se afirma Live.
 
 Si falta el workflow o el paso: `gap` en el landscape. No se asume que existe.
+
+### URL del smoke
+
+El smoke apunta al **dominio o alias de producción**, nunca a la URL única del deployment (`https://<app>-<hash>-<team>.vercel.app`).
+
+En proyectos InfoSails con Standard Protection, esa URL única responde **302** a `vercel.com/sso-api` si el smoke la consulta sin bypass. El 302 no prueba health ni esquema; un smoke contra el hash falla o miente.
+
+Orden para resolver la URL:
+
+1. `vars.PRODUCTION_BASE_URL` si está definida.
+2. Si no, la URL de la línea `Aliased:` de la salida de `vercel deploy --prod`.
+3. Si no hay ninguna de las dos: **fallar cerrado** pidiendo configurar `vars.PRODUCTION_BASE_URL` (o el alias de producción del proyecto).
+
+No uses la última `https://` de la salida: suele ser el host único con hash.
 
 En la plantilla, `HAS_DATABASE` arranca en `"0"`. Si el producto tiene base, ponerlo en `"1"` (o definir `SCHEMA_CHECK_PATH`) para que el smoke falle ante desajuste de esquema.
 
 No imprimas secretos, tokens ni URLs de conexión. El smoke puede usar un Bearer u otro secreto de system check: solo el **nombre** de la variable, nunca el valor.
+
+### Quién publica producción
+
+Si el repo tiene `.github/workflows/deploy-production.yml` (o el equivalente que publica al pushear el tag), la publicación a producción la ejecuta **solo** GitHub Actions cuando se pushea el tag semver. El Deploy Lead **no** corre `vercel --prod` además: eso publicaría dos veces.
+
+Si el repo **no** tiene ese workflow, el Deploy Lead publica con `vercel --prod --yes` después del tag, y el smoke usa el alias de producción (no la URL única).
 
 ## 2. Cambio de esquema de base de datos
 

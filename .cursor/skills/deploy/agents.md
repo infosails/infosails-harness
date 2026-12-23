@@ -14,7 +14,7 @@ Git: [git.md](git.md). Vercel: [vercel.md](vercel.md). Crítico: [../_shared/cri
 | `publisher:dev` | `vercel deploy --yes` sin `--prod`, luego alias `-dev` (`publisher:dev:<app_id>`) | parallel por app |
 | `approve:prod` | Autorización de prod. La encarna el Lead | human |
 | `tagger` | Tag semver anotado + push (`tagger:<repo_id>`) | parallel por git de producto |
-| `publisher:prod` | `vercel --prod --yes` (`publisher:prod:<app_id>`) | parallel por app |
+| `publisher:prod` | Prod: si hay `deploy-production.yml`, solo espera Actions; si no, `vercel --prod --yes` (`publisher:prod:<app_id>`) | parallel por app |
 | `gate` | SHA; URL dev; tag; URL prod; smoke post-deploy; sin secretos; sin `--force` | gate |
 | `critic` | SHA + tag + URLs o skip; smoke PASS; Gitleaks PASS; sin secretos | gate |
 | `scribe` | Deploy Report | serial |
@@ -72,6 +72,7 @@ Sin Vercel: `choose:targets`, `gate:vercel:dev`, `approve:prod`, `gate:tag` y `g
 
 1. `id` = `publisher:prod:<app_id>`; `writes: []`.
 2. Seguir [vercel.md](vercel.md) § Fase prod. Solo si hubo sí en `approve:prod` y el tag de ese repo ya está en `origin`.
-3. No pushear git. No mover el tag. No tocar `director-state.json`.
-4. Tras prod en verde: smoke post-deploy ([vercel.md](vercel.md), [../_shared/vercel-production.md](../_shared/vercel-production.md)). 500, 503 o desajuste de esquema → fail.
-5. Devolver: URL de producción, smoke PASS/FAIL, exit code, error exacto.
+3. Si existe `.github/workflows/deploy-production.yml`, **no** corras `vercel --prod`: espera el workflow del tag. Si no existe, `vercel --prod --yes`.
+4. No pushear git. No mover el tag. No tocar `director-state.json`.
+5. Tras prod en verde: smoke contra el alias de producción, no contra la URL única con hash ([vercel.md](vercel.md), [../_shared/vercel-production.md](../_shared/vercel-production.md)). 500, 503 o desajuste de esquema → fail.
+6. Devolver: URL de producción (alias), smoke PASS/FAIL, exit code, error exacto.
