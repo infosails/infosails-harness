@@ -8,7 +8,7 @@
 
 ## Contrato
 
-Antes de git y de Vercel, el Build Report debe tener Gitleaks en **PASS** (si no: no push ni deploy). Después preguntar si es **dev y prod** o **solo prod**. Dev (`vercel deploy --yes` sin `--prod`, alias `-dev`) solo si eligieron ambos. **Prod** (tag `vX.Y.Z` y `vercel --prod`) solo con una autorización aparte. El home versiona `memory/` y no se taguea.
+Antes de git y de Vercel, el Build Report debe tener Gitleaks en **PASS** (si no: no push ni deploy). Después preguntar si es **dev y prod** o **solo prod**. Dev (`vercel deploy --yes` sin `--prod`, alias `-dev`) solo si eligieron ambos. **Prod** (tag `vX.Y.Z` y publicación) solo con una autorización aparte. Si hay `deploy-production.yml`, solo Actions publica al pushear el tag. Tras prod: smoke contra el alias (health/system; esquema si hay base). El home versiona `memory/` y no se taguea. El tag no corre migraciones.
 
 ## Agentes internos
 

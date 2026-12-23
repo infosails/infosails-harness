@@ -18,6 +18,7 @@ Para UI, activas al agente **`ui-designer`**, que usa el **design system del pro
 
 - Arquitectura: `memory/architecture/` (landscape, **repos**, infra, as-built, ADRs)
 - Principios: [architecture-principles.md](architecture-principles.md) — **hexagonal**; microservicios solo si es imprescindible
+- Producción Vercel: [../_shared/vercel-production.md](../_shared/vercel-production.md)
 - Diagramas: [diagrams.md](diagrams.md) — **Mermaid** (secuencia + componentes) en landscape / ADR / DS
 - UI: [ui-designer.md](ui-designer.md) — kit del producto (elegir / heredar; spec CSF/Storybook/docs)
 - Salida: `memory/designs/`
@@ -51,7 +52,7 @@ BP sin perfiles/tipo de app → `blocked` + lección a Discovery. Confirmación 
 
 Leer:
 
-1. Landscape (módulos, as-built, **repos**, **§ Infraestructura**, **§ Seguridad de plataforma**)
+1. Landscape (módulos, as-built, **repos**, **§ Infraestructura**, **§ Seguridad de plataforma**, **§ Operación en Vercel**)
 2. ADRs Accepted
 3. Blueprint (existencia + **usuarios** + **tipo de app** + **§ integraciones exteriores** + core)
 4. `memory/lessons/` con `to_process: design` (y el BP en focus)
@@ -75,6 +76,8 @@ Sobre infra, anotar:
 Si la sección de infra está vacía: asumir baseline **Vercel + GCP** del template, preguntar qué recursos concretos ya tienen, y completar el landscape — **no** proponer otra nube.
 
 Sobre **seguridad de plataforma**, anotar `secret_scanning`, `push_protection` y `readonly_db_role` (estados: `activo` | `gap` | `no aplica` | `no verificado`). Si la sección está vacía, o la historia toca repos, CI o datos: comprobar cada repo de producto (sin imprimir secretos) y completar landscape. Si falta o no se pudo verificar → `gap` / `no verificado`. No asumas `activo`. No cierres Design con la sección vacía.
+
+Sobre **operación en Vercel**, anotar `post_deploy_smoke`, `schema_change_rule` y `persistence_logging` ([../_shared/vercel-production.md](../_shared/vercel-production.md)). Si la sección está vacía, o la historia toca deploy, CI o datos: comprobar el workflow de producción y completar landscape. Si la historia cambia esquema: el DS documenta migración idempotente, test de consistencia y cómo se aplica en prod (el tag no migra solo). No cierres Design con la sección vacía.
 
 ## Architect — aplicación + infraestructura
 
@@ -175,9 +178,9 @@ Si se adopta proveedor nuevo, patrón de deploy, **o cambio de topología de rep
 Incluir diagramas Mermaid (componentes y/o secuencia) cuando la decisión cambie estructura o flujo — ver [diagrams.md](diagrams.md).
 
 ### C. Landscape
-Actualizar si cambia as-built, infra, módulos, **seguridad de plataforma** **o la tabla de repositorios**.  
+Actualizar si cambia as-built, infra, módulos, **seguridad de plataforma**, **operación en Vercel** **o la tabla de repositorios**.  
 Actualizar/añadir secciones de **diagramas Mermaid** (componentes + secuencia crítica).  
-`## Seguridad de plataforma` y `security_platform` no pueden quedar vacíos al cerrar.
+`## Seguridad de plataforma` / `security_platform` y `## Operación en Vercel` / `vercel_production` no pueden quedar vacíos al cerrar.
 
 ### D. Crear repos (si `add_repo` / split)
 Tras confirmación del usuario:
@@ -211,3 +214,5 @@ Tras confirmación del usuario:
 - No `complete` con UI sin kit documentado **ni sin mapa al kit** **ni sin matriz de sabores/características** (cuando hay pantallas) o sin skip justificado.
 - No `complete` sin diagramas Mermaid de componentes/secuencia cuando la historia cambia topología o flujos (ver [diagrams.md](diagrams.md)).
 - No `complete` si `## Seguridad de plataforma` / `security_platform` está vacío o alguna fila no tiene estado.
+- No `complete` si `## Operación en Vercel` / `vercel_production` está vacío o alguna fila no tiene estado.
+- Si la historia cambia esquema: el DS documenta migración idempotente, test de consistencia y aplicación en prod.

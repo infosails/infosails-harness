@@ -6,7 +6,7 @@ Grafo: [graph.yaml](graph.yaml). Guía: [../_shared/lead-subagents.md](../_share
 
 | id | Rol | kind |
 |----|-----|------|
-| `surveyor` | Landscape, as-built, infra, ADRs, BP, **lecciones** | serial |
+| `surveyor` | Landscape, as-built, infra, ADRs, BP, **lecciones**, seguridad de plataforma, operación en Vercel | serial |
 | `architect` | Diseño app + infra + repos + Mermaid | parallel |
 | `ui-designer` | UI/UX + kit del producto (elegir / heredar); skip si no hay UI | parallel (optional) |
 | `critic` | Hexagonal / BP / paths / Gherkin mapeable / UI mapa | gate |

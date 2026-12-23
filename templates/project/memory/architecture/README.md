@@ -6,7 +6,7 @@ Memoria viva de **cómo está construido** el software y **qué ya existe**.
 
 | Artefacto | Rol |
 |-----------|-----|
-| `landscape.md` / `.json` | Mapa: stack, **infra**, repos, módulos, as-built, **seguridad de plataforma** |
+| `landscape.md` / `.json` | Mapa: stack, **infra**, repos, módulos, as-built, **seguridad de plataforma**, **operación en Vercel** |
 | `adrs/` | Decisiones (por qué) |
 
 ## Estilo de software
@@ -31,6 +31,10 @@ El **Design Lead** define cuántos repos hay (monorepo / multi / híbrido), los 
 ## Seguridad de plataforma
 
 Onboard (seed) y Design completan `## Seguridad de plataforma` en `landscape.md` y `security_platform` en `landscape.json`. Controles: `secret_scanning`, `push_protection`, `readonly_db_role`. Estados: `activo`, `gap`, `no aplica`, `no verificado`. Si falta o no se pudo comprobar, es hueco: no se asume `activo`.
+
+## Operación en Vercel
+
+Onboard y Design completan `## Operación en Vercel` y `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`. Guía: `.cursor/skills/_shared/vercel-production.md`. El tag de deploy no corre migraciones solo.
 
 ## As-built
 

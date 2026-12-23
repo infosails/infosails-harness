@@ -61,6 +61,7 @@ Sube la versión en `config/harness.yaml` solo cuando el cambio sea un release d
 - No emojis en docs ni skills.
 - Skills: el Lead habla con la Orquesta por inbox/outbox; la Orquesta no lanza agentes internos.
 - No aflojes gates de Build (TDD, cov, CCN, mutación, SAST, Gitleaks, e2e) sin discusión en el issue.
+- No aflojes el estándar de producción en Vercel (smoke post-deploy, esquema, logs de persistencia) sin discusión en el issue.
 - El producto elige el **design system** (no hardcodees un paquete). `@infosails/design-system` es una opción, no el default.
 
 ## Pull requests

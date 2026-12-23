@@ -80,6 +80,15 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "schema_change": {
+      "type": "object",
+      "properties": {
+        "touched": { "type": "boolean" },
+        "idempotent_migration": { "type": ["string", "null"] },
+        "consistency_test": { "type": ["string", "null"] },
+        "production_apply": { "type": ["string", "null"] }
+      }
+    },
     "build_plan": {
       "type": "array",
       "minItems": 1,

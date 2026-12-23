@@ -49,6 +49,9 @@ flowchart TB
 
 ### 3.4 Datos
 * Cambios de modelo / migraciones:
+* Si hay cambio de esquema: migración **idempotente** (path):
+* Test determinista de consistencia esquema/código vs SQL (path):
+* Cómo se aplica en **producción** antes o durante el deploy (el tag **no** migra solo, salvo flujo explícito aprobado):
 * Ownership:
 
 ### 3.5 UI / flujos (agente `ui-designer`)
@@ -187,6 +190,7 @@ sequenceDiagram
 * [ ] Landscape / as-built actualizado
 * [ ] Sección infraestructura del landscape actualizada
 * [ ] Sección **Seguridad de plataforma** del landscape actualizada (estados por control)
+* [ ] Sección **Operación en Vercel** del landscape actualizada (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`)
 * [ ] Tabla de **repositorios** actualizada (y repos creados si apply)
 * [ ] Historial de arquitectura append
 * [ ] ADR(s) creados/actualizados

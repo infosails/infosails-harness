@@ -43,7 +43,7 @@
   "data_ownership": [],
   "cross_cutting": {
     "auth": null,
-    "observability": null,
+    "observability": "smoke post-deploy; logs de persistencia sanitizados",
     "config": null
   },
   "security_platform": {
@@ -61,6 +61,23 @@
       "status": "no verificado",
       "evidence": null,
       "notes": "Rol de base de solo lectura. no aplica si el producto no tiene base. Documentar solo el nombre de la variable, nunca el valor."
+    }
+  },
+  "vercel_production": {
+    "post_deploy_smoke": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "Paso post-deploy en deploy-production.yml o equivalente: health/system y esquema si hay base. Falla con 500, 503 o desajuste. no aplica si no hay Vercel."
+    },
+    "schema_change_rule": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "PR de esquema: migración idempotente, test de consistencia y aplicación en prod documentada. El tag no migra solo. no aplica si no hay base."
+    },
+    "persistence_logging": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "Fallos de persistencia con log estructurado sanitizado (sin PII, SQL ni URLs). no aplica si no hay persistencia."
     }
   },
   "constraints": [

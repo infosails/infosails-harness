@@ -82,6 +82,20 @@ coverage-gate → [ sast ∥ gitleaks ∥ mutation ∥ e2e ∥ complexity-gate ]
 - Si no se puede correr → instalar o `blocked` — no fingir PASS.
 - Nunca imprimir el valor de un hallazgo.
 
+## Esquema de base de datos
+
+Si el diff toca modelos o esquemas (`schema.ts`, `sql/*.sql`, Drizzle, Prisma u otro):
+
+- Migración **idempotente** en el mismo cambio.
+- Test **determinista** de consistencia entre esquema/código y las migraciones SQL.
+- Documentar cómo se aplica en **producción** antes o durante el deploy. El deploy por tag **no** corre migraciones solo, salvo flujo explícito y aprobado.
+
+Falta cualquiera → no `complete`. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+
+## Observabilidad de persistencia
+
+Prohibido `catch` vacío o swallow silencioso ante un fallo de persistencia. Emitir log estructurado sanitizado (sin PII, sin SQL, sin credenciales ni URLs de conexión). Si la degradación es adecuada, la entrega al usuario puede seguir; el fallo igual queda en el log. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+
 ## Paralelismo
 
 - El `planner` parte en WPs con `depends_on[]` y `writes[]`. El frontier lanza los que no se pisan.
@@ -158,5 +172,7 @@ Para poder construir y probar (Playwright + Gherkin) necesito:
 - [ ] E2E Playwright ejecutado mapeando Gherkin, o skip justificado
 - [ ] Cada escenario Gherkin del BP: PASS en Playwright (o N/A justificado)
 - [ ] Guardrails del Design Package respetados
+- [ ] Si el diff toca esquema: migración idempotente + test de consistencia + aplicación en prod documentada
+- [ ] Persistencia sin silencio: log estructurado sanitizado (sin PII, SQL ni URLs)
 
 Cualquier gate rojo → no outbox `complete`.

@@ -22,4 +22,5 @@ Si existe `playground/harness.project.yaml` → `PROJECT_ROOT = playground/`.
 | onboard | Onboard Lead (hidratar memoria desde proyecto ya iniciado) |
 | deploy | Deploy Lead (git `main`, vercel dev, tag semver, `vercel --prod`; home versiona `memory/`) |
 
-Grafo de ejecución y crítico: `_shared/graph.md`, `critic.md`, `lessons.md`.
+Grafo de ejecución y crítico: `_shared/graph.md`, `critic.md`, `lessons.md`.  
+Producción en Vercel: `_shared/vercel-production.md`.

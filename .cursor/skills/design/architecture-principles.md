@@ -58,3 +58,13 @@ Si no → diseño hexagonal dentro del artefacto existente.
 - El agente `architect` documenta **componentes** y **secuencias** en Mermaid.
 - Obligatorios en landscape (sistema), ADRs con impacto estructural/flujo, y Design Packages.
 - Ver `.cursor/skills/design/diagrams.md`.
+
+## 7. Operación en Vercel
+
+Todo proyecto publicado en Vercel cumple [../_shared/vercel-production.md](../_shared/vercel-production.md):
+
+- Smoke post-deploy de health/system y, si hay base, alineación de esquema. Falla con 500, 503 o desajuste.
+- Cambio de esquema: migración idempotente, test de consistencia y aplicación en prod documentada. El deploy por tag no migra solo.
+- Persistencia: nunca silenciar el fallo; log estructurado sanitizado (sin PII, SQL ni credenciales).
+
+Onboard y Design registran `post_deploy_smoke`, `schema_change_rule` y `persistence_logging` en el landscape.
