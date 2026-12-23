@@ -246,6 +246,16 @@ org:
       El ui-designer lee la spec del kit elegido (CSF, Storybook, docs);
       no inventa catálogo ni asume @infosails/design-system.
       Ver .cursor/skills/design/ui-designer.md
+  vercel_production:
+    applies_to: vercel_projects
+    guide: .cursor/skills/_shared/vercel-production.md
+    policy: |
+      Todo proyecto InfoSails en Vercel: smoke post-deploy de health/system
+      y, si hay base, alineación de esquema (falla 500, 503 o desajuste).
+      PR de esquema: migración idempotente, test de consistencia y aplicación
+      en prod documentada. El tag no corre migraciones salvo flujo aprobado.
+      Persistencia: nunca silenciar el fallo; log estructurado sanitizado
+      (sin PII, SQL ni URLs de conexión).
 
 lifecycle:
   phases:

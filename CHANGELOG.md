@@ -5,6 +5,7 @@ La versión canónica está en `config/harness.yaml`.
 
 ## [Unreleased]
 
+- Estándar de producción en Vercel: smoke post-deploy (health/system y esquema si hay base; falla 500/503/desajuste), regla de cambio de esquema (migración idempotente, test de consistencia, aplicación en prod documentada; el tag no migra solo) y logs de persistencia sanitizados sin catch vacío. Guía: `.cursor/skills/_shared/vercel-production.md`. Landscape: sección Operación en Vercel. Plantillas `deploy-production.yml` y `scripts/post-deploy-smoke.sh` (init/update solo si faltan).
 - Gate Gitleaks en Build (paralelo con SAST): historial/diff y árbol, `.gitleaks.toml`, `--redact=100`. Cualquier hallazgo falla. El Build Report registra PASS/FAIL, comando y versión.
 - Deploy no pushea ni publica si el gate Gitleaks del Build Report no está en PASS.
 - Landscape: sección Seguridad de plataforma (`secret_scanning`, `push_protection`, `readonly_db_role`) para Onboard y Design.

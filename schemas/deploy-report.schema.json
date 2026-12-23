@@ -79,9 +79,14 @@
           "deployment_url": { "type": ["string", "null"] },
           "alias": { "type": ["string", "null"] },
           "published": { "type": "boolean" },
-          "skipped_reason": { "type": ["string", "null"] }
+          "skipped_reason": { "type": ["string", "null"] },
+          "smoke": { "type": ["string", "null"], "enum": ["PASS", "FAIL", "skipped", null] }
         }
       }
+    },
+    "post_deploy_smoke": {
+      "type": ["string", "null"],
+      "enum": ["PASS", "FAIL", "skipped", null]
     },
     "agent_published": {
       "type": "boolean"

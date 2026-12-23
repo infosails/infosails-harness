@@ -85,6 +85,23 @@ Mirar **cada** repo de producto. No imprimas valores de variables.
 
 Cada control que no esté `activo` o `no aplica` va también a § Huecos conocidos.
 
+## Operación en Vercel
+<!-- Onboard (seed) y Design (si la sección está vacía o la historia toca deploy, CI o datos). -->
+Estándar: `.cursor/skills/_shared/vercel-production.md`.
+Estados válidos: `activo` | `gap` | `no aplica` | `no verificado`.
+Si el control falta, el estado es `gap`. Si no se pudo comprobar, `no verificado` (también es hueco). No asumas `activo`.
+`post_deploy_smoke`: `no aplica` si el producto no se publica en Vercel.
+`schema_change_rule` y `persistence_logging`: `no aplica` si no hay base / persistencia.
+No imprimas valores de variables.
+
+| Control | Estado | Evidencia (sin secretos) | Notas |
+|---------|--------|--------------------------|-------|
+| `post_deploy_smoke` | no verificado | | Paso post-deploy en `.github/workflows/deploy-production.yml` (o equivalente): health/system y, si hay base, esquema. Falla con 500, 503 o desajuste |
+| `schema_change_rule` | no verificado | | PR de esquema: migración idempotente + test de consistencia + cómo se aplica en prod (el tag no migra solo) |
+| `persistence_logging` | no verificado | | Fallos de persistencia con log estructurado sanitizado; sin catch vacío |
+
+Cada control que no esté `activo` o `no aplica` va también a § Huecos conocidos.
+
 ## 4. Módulos / bounded contexts
 | ID | Nombre | Responsabilidad | Repo/ruta | Estado |
 |----|--------|-----------------|-----------|--------|
@@ -117,12 +134,13 @@ sequenceDiagram
 
 ## 7. Cross-cutting
 * Auth / tenancy:
-* Observabilidad:
+* Observabilidad: smoke post-deploy; logs de persistencia sanitizados (sin PII, SQL ni URLs de conexión). Ver § Operación en Vercel
 * Config / feature flags:
 
 ## 8. Restricciones vigentes
 * Nubes = Vercel + GCP, suites completas (ver §3)
 * Hexagonal + anti-microservicio por defecto (ver §3b)
+* Operación en Vercel: smoke post-deploy, regla de esquema y logs sin silencio (ver § Operación en Vercel)
 * 
 
 ## 9. Huecos conocidos

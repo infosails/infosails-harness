@@ -1,0 +1,69 @@
+# Deploy de producción en Vercel cuando se pushea un tag semver (vX.Y.Z).
+# El Deploy Lead de InfoSails crea y pushea el tag; este workflow publica y
+# después corre el smoke obligatorio (health/system y, si hay base, esquema).
+# Secretos del repo (solo nombres): VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+# Opcional: SYSTEM_CHECK_SECRET si el health/system exige Bearer.
+# No imprimir valores. El tag deploy no corre migraciones: aplicarlas antes
+# o durante el deploy solo con un flujo explícito y aprobado.
+name: Deploy production
+
+on:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: production-deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@68.0.0
+
+      - name: Deploy
+        id: deploy
+        run: |
+          set -euo pipefail
+          output_file="$(mktemp)"
+          vercel deploy --prod --yes | tee "$output_file"
+          if ! grep -Eq 'https://' "$output_file"; then
+            echo "Vercel no devolvió una URL de deploy" >&2
+            exit 1
+          fi
+          url="$(grep -Eo 'https://[^[:space:]]+' "$output_file" | tail -n 1)"
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke post-deploy
+        env:
+          PRODUCTION_URL: ${{ steps.deploy.outputs.url }}
+          SYSTEM_CHECK_SECRET: ${{ secrets.SYSTEM_CHECK_SECRET }}
+          HEALTH_PATH: /api/system/health
+          HAS_DATABASE: "0"
+        run: |
+          set -euo pipefail
+          chmod +x scripts/post-deploy-smoke.sh
+          scripts/post-deploy-smoke.sh

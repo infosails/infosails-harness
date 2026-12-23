@@ -258,10 +258,16 @@ copy_if_missing() {
 }
 copy_if_missing "$TEMPLATE/.gitleaks.toml" "$TARGET/.gitleaks.toml"
 copy_if_missing "$TEMPLATE/.github/workflows/secret-scan.yml" "$TARGET/.github/workflows/secret-scan.yml"
+copy_if_missing "$TEMPLATE/.github/workflows/deploy-production.yml" "$TARGET/.github/workflows/deploy-production.yml"
 if [[ -f "$TEMPLATE/scripts/gitleaks-report.mjs" && ! -e "$TARGET/scripts/gitleaks-report.mjs" ]]; then
   mkdir -p "$TARGET/scripts"
   cp "$TEMPLATE/scripts/gitleaks-report.mjs" "$TARGET/scripts/gitleaks-report.mjs"
   chmod +x "$TARGET/scripts/gitleaks-report.mjs"
+fi
+if [[ -f "$TEMPLATE/scripts/post-deploy-smoke.sh" && ! -e "$TARGET/scripts/post-deploy-smoke.sh" ]]; then
+  mkdir -p "$TARGET/scripts"
+  cp "$TEMPLATE/scripts/post-deploy-smoke.sh" "$TARGET/scripts/post-deploy-smoke.sh"
+  chmod +x "$TARGET/scripts/post-deploy-smoke.sh"
 fi
 
 # .gitignore mínimo si no hay

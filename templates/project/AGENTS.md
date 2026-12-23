@@ -28,4 +28,6 @@ Bugs: Bug → Build → Deploy.
 Brownfield: Onboard → (memoria as-is) → Discovery solo para lo nuevo.
 
 Build: TDD, cobertura ≥85%, CCN≤10, mutación, SAST, Gitleaks, WPs en paralelo, Playwright + Gherkin.  
-Deploy: exige Gitleaks PASS en el Build Report; si no, no hay push ni deploy. Después pregunta si es dev y prod o solo prod, commit y push a `main`. Vercel dev solo si eligieron ambos. El tag semver y `vercel --prod` esperan otra autorización.
+Deploy: exige Gitleaks PASS en el Build Report; si no, no hay push ni deploy. Después pregunta si es dev y prod o solo prod, commit y push a `main`. Vercel dev solo si eligieron ambos. El tag semver y `vercel --prod` esperan otra autorización. Tras prod: smoke de health/system (y esquema si hay base); 500, 503 o desajuste = no Live.
+
+Proyectos en Vercel: smoke post-deploy, cambios de esquema con migración idempotente + test de consistencia + aplicación en prod documentada (el tag no migra solo), y fallos de persistencia con log sanitizado (nunca catch vacío). Guía: `.cursor/skills/_shared/vercel-production.md`.

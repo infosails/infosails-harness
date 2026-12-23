@@ -7,7 +7,7 @@ El Lead los lanza como **subagentes** (Task / subagent de Cursor) según el **gr
 
 La Orquesta **no** ve ni activa subagentes. Solo el Lead.
 
-Grafo: [graph.md](graph.md) · Crítico: [critic.md](critic.md) · Lecciones: [lessons.md](lessons.md).
+Grafo: [graph.md](graph.md) · Crítico: [critic.md](critic.md) · Lecciones: [lessons.md](lessons.md) · Producción Vercel: [vercel-production.md](vercel-production.md).
 
 ## Modelo
 

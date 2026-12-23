@@ -29,4 +29,4 @@ surveyor → planner → [tdd-dev:* según depends_on/writes] → coverage-gate
 
 The `planner` instancía `tdd-dev:*`. El Lead **no** marca un WP `done` sin crítico de diff ([../_shared/critic.md](../_shared/critic.md) § Por WP).
 
-Estándares: [standards.md](standards.md).
+Estándares: [standards.md](standards.md). Producción Vercel: [../_shared/vercel-production.md](../_shared/vercel-production.md).

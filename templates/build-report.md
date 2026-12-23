@@ -4,7 +4,7 @@
 > **Blueprint / Bug:** [BP-ID | BUG-ID]
 > **Status:** Ready for Deploy | Blocked
 > **Creado por:** Build Lead
-> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Gitleaks · Playwright + Gherkin
+> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Gitleaks · Playwright + Gherkin · esquema · persistencia sin silencio
 
 ## 1. Resumen
 * 
@@ -105,6 +105,19 @@ Herramienta + comando:
 
 * El valor del secreto **no** se incluye. “Sin secretos” solo no cierra este gate: hace falta PASS/FAIL, comando y versión.
 
+## 5d. Esquema de base de datos
+* ¿El diff toca modelos/esquema (`schema.ts`, `sql/*.sql`, Drizzle/Prisma/otro)?: sí / no
+* Migración idempotente (path):
+* Test de consistencia esquema/código vs SQL (PASS / FAIL / n/a):
+* Cómo se aplica en producción (el tag no migra solo):
+* Gate: PASS / FAIL / n/a
+
+## 5e. Persistencia (observabilidad sin silencio)
+* ¿Hay escrituras a store?: sí / no
+* ¿Catch vacío o swallow?: no (obligatorio)
+* Log estructurado sanitizado (sin PII, SQL, credenciales ni URLs): sí / n/a
+* Gate: PASS / FAIL / n/a
+
 ## 6. E2E (Playwright + Gherkin)
 * Herramienta: **Playwright**
 * Ejecutado: sí / skipped
@@ -135,6 +148,8 @@ Herramienta + comando:
 * [ ] E2E Playwright + Gherkin (o skip justificado)
 * [ ] Guardrails DS
 * [ ] Todos los escenarios Gherkin PASS (o N/A)
+* [ ] Esquema: migración idempotente + test de consistencia + aplicación en prod (o n/a)
+* [ ] Persistencia sin silencio (log sanitizado) (o n/a)
 
 ## 8. Cambios principales
 | Path | Cambio |

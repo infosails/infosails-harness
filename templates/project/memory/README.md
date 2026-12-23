@@ -11,7 +11,7 @@ Resultado de procesos + arquitectura + builds. El chat no es memoria.
 | `backlog.json` | Cola unificada |
 | `blueprints/` | Historias (Discovery; Onboard escribe Done) |
 | `bugs/` | Defectos (Bug) |
-| `architecture/` | Landscape + ADRs (Design; Onboard seed) |
+| `architecture/` | Landscape + ADRs (Design; Onboard seed; incluye operación en Vercel) |
 | `designs/` | Design Packages (Design → Build) |
 | `builds/` | Build Reports (gates TDD/cov/mutación/SAST/Gitleaks/e2e) |
 | `onboard/` | Informes de hidratación (Onboard) |

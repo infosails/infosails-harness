@@ -30,7 +30,8 @@ Sí actualiza:
   hook record-usage
   carpetas memory/ que falten (p. ej. processes/deploy)
   director-state: procesos planned → active si el kit los trae active
-  .gitleaks.toml, secret-scan.yml y scripts/gitleaks-report.mjs solo si faltan
+  .gitleaks.toml, secret-scan.yml, deploy-production.yml,
+  scripts/gitleaks-report.mjs y scripts/post-deploy-smoke.sh solo si faltan
 
 Variables:
   INFOSAILS_HARNESS_HOME  Fallback si el comando no vive dentro de un kit
@@ -345,6 +346,17 @@ copy_if_missing() {
 }
 copy_if_missing "$TEMPLATE/.gitleaks.toml" "$PROJ/.gitleaks.toml"
 copy_if_missing "$TEMPLATE/.github/workflows/secret-scan.yml" "$PROJ/.github/workflows/secret-scan.yml"
+copy_if_missing "$TEMPLATE/.github/workflows/deploy-production.yml" "$PROJ/.github/workflows/deploy-production.yml"
+if [[ -f "$TEMPLATE/scripts/post-deploy-smoke.sh" && ! -e "$PROJ/scripts/post-deploy-smoke.sh" ]]; then
+  echo "  + scripts/post-deploy-smoke.sh"
+  do_run mkdir -p "$PROJ/scripts"
+  if [[ "$DRY" -eq 0 ]]; then
+    cp "$TEMPLATE/scripts/post-deploy-smoke.sh" "$PROJ/scripts/post-deploy-smoke.sh"
+    chmod +x "$PROJ/scripts/post-deploy-smoke.sh"
+  else
+    echo "  cp $TEMPLATE/scripts/post-deploy-smoke.sh $PROJ/scripts/post-deploy-smoke.sh"
+  fi
+fi
 if [[ -f "$TEMPLATE/scripts/gitleaks-report.mjs" && ! -e "$PROJ/scripts/gitleaks-report.mjs" ]]; then
   echo "  + scripts/gitleaks-report.mjs"
   do_run mkdir -p "$PROJ/scripts"

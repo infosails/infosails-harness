@@ -22,6 +22,7 @@
 * Vercel dev: sí | skipped | blocked
 * Tag: sí | reutilizado | skipped | blocked
 * Vercel prod: sí | skipped | blocked
+* Smoke post-deploy: PASS | FAIL | skipped
 
 ## 2. Git (producto)
 
@@ -47,9 +48,11 @@ Anotado sobre el SHA de `main`, pusheado a `origin` **antes** de `vercel --prod`
 
 ## 5. Vercel (producción)
 
-| App | Path | URL producción | CLI | Nota |
-|-----|------|----------------|-----|------|
-| | | https://… | `vercel --prod --yes` | o skipped: no es Vercel / sin link |
+| App | Path | URL producción | CLI | Smoke | Nota |
+|-----|------|----------------|-----|-------|------|
+| | | https://… | `vercel --prod --yes` | PASS / FAIL / skipped | o skipped: no es Vercel / sin link |
+
+Smoke: health/system y, si hay base, esquema. 500, 503 o desajuste → FAIL. Sin PASS no es Live.
 
 ## 6. Git (home — memoria del producto)
 
@@ -67,3 +70,5 @@ El repo donde corre el harness (`harness.project.yaml` + `memory/`). No se publi
 * No trató el alias `-dev` como producción.
 * No `gcloud` publish salvo pedido y landscape GCP.
 * No afirma Live si la CLI de prod falló o se skipeó.
+* No afirma Live si el smoke post-deploy falló o no se corrió.
+* No corre migraciones solo porque hubo tag.

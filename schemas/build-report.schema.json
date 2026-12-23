@@ -175,7 +175,28 @@
         "e2e": { "type": "boolean" },
         "testability": { "type": "boolean" },
         "guardrails": { "type": "boolean" },
-        "gherkin": { "type": "boolean" }
+        "gherkin": { "type": "boolean" },
+        "schema_change": { "type": "boolean" },
+        "persistence_logging": { "type": "boolean" }
+      }
+    },
+    "schema_change": {
+      "type": "object",
+      "properties": {
+        "touched": { "type": "boolean" },
+        "idempotent_migration": { "type": ["string", "null"] },
+        "consistency_test": { "type": ["string", "null"] },
+        "production_apply": { "type": ["string", "null"] },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "persistence_logging": {
+      "type": "object",
+      "properties": {
+        "applies": { "type": "boolean" },
+        "silent_catch": { "type": "boolean" },
+        "sanitized_log": { "type": "boolean" },
+        "passed": { "type": "boolean" }
       }
     },
     "markdown_path": { "type": "string" },

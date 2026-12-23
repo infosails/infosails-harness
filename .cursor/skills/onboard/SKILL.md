@@ -29,7 +29,7 @@ Proyecto **ya iniciado** (código + docs) → generar **toda** la memoria que fa
 
 | Artefacto | Acción |
 |-----------|--------|
-| `memory/architecture/landscape.md` + `.json` | Completar desde el repo, incluida **Seguridad de plataforma** |
+| `memory/architecture/landscape.md` + `.json` | Completar desde el repo, incluida **Seguridad de plataforma** y **Operación en Vercel** |
 | Capacidades as-built en landscape | Listar lo construido |
 | `memory/blueprints/` | Un BP **Done** por capacidad mayor |
 | `_index.json` + `backlog.json` | Registrar BPs Done (no Ready) |
@@ -155,6 +155,7 @@ Sin payloads ofensivos; solo lectura de **cada repo** de la lista resuelta:
 - Docs: README, `docs/`, OpenAPI/Swagger, ADRs ya en repo  
 - Tests/e2e como evidencia de comportamiento  
 - Seguridad de plataforma: secret scanning, push protection, rol DB de solo lectura (ver abajo)
+- Operación en Vercel: smoke post-deploy, regla de esquema, logs de persistencia (ver abajo)
 - Ignorar: `node_modules/`, `dist/`, `.git/`, secrets, dumps
 
 ### Seguridad de plataforma (obligatorio en el seed)
@@ -167,11 +168,21 @@ Por **cada** repo de producto, completar landscape `## Seguridad de plataforma` 
 - Si falta → `gap`. Si no se pudo comprobar → `no verificado`. No asumas `activo`. No imprimas valores de variables.
 - Cada control que no esté `activo` o `no aplica` va a `gaps` / § Huecos y al informe ONBOARD.
 
+### Operación en Vercel (obligatorio en el seed)
+
+Por **cada** repo de producto publicado en Vercel, completar landscape `## Operación en Vercel` y `landscape.json` → `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`. Estados: `activo` | `gap` | `no aplica` | `no verificado`. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+
+- Smoke: existe `.github/workflows/deploy-production.yml` (o equivalente) con paso **después** del deploy que consulta health/system y, si hay base, esquema; falla con 500, 503 o desajuste. Sin Vercel → `no aplica`.
+- Esquema: hay migraciones idempotentes y un test de consistencia esquema/código vs SQL; está documentado cómo se aplican en prod. Sin base → `no aplica`.
+- Persistencia: no hay `catch` vacío / swallow; hay log estructurado sanitizado. Sin persistencia → `no aplica`.
+- Si falta → `gap`. Si no se pudo comprobar → `no verificado`. No asumas `activo`. No imprimas secretos.
+- Cada control que no esté `activo` o `no aplica` va a `gaps` / § Huecos y al informe ONBOARD.
+
 El `synthesizer` fusiona módulos/capacidades cross-repo. Tras el draft: `critic` ([critic.md](../_shared/critic.md)); recién ahí `scribe`.
 
 ## Reglas de materialización (`scribe`)
 
-1. **Landscape** — rellenar resumen, stack, repos, módulos, integraciones, as-built, diagramas Mermaid mínimos y **Seguridad de plataforma** (`security_platform`). Marcar `maintainer` / changelog con nota `seeded by Onboard Lead`. En stack **design system**: lo que haya en el código (`package.json`, `components.json`, Storybook); si no se ve, dejar vacío — Design pregunta. No asumir `@infosails/design-system`.
+1. **Landscape** — rellenar resumen, stack, repos, módulos, integraciones, as-built, diagramas Mermaid mínimos, **Seguridad de plataforma** (`security_platform`) y **Operación en Vercel** (`vercel_production`). Marcar `maintainer` / changelog con nota `seeded by Onboard Lead`. En stack **design system**: lo que haya en el código (`package.json`, `components.json`, Storybook); si no se ve, dejar vacío — Design pregunta. No asumir `@infosails/design-system`.
 2. **Blueprints Done** — una capacidad mayor = un BP:
    - ID `BP-{YYYYMMDD}-{SEQ}`
    - **Status:** `Done`
@@ -181,7 +192,7 @@ El `synthesizer` fusiona módulos/capacidades cross-repo. Tras el draft: `critic
    - JSON companion + `_index.json`
 3. **Backlog** — entradas con status `Done` para esos BPs. **No** ponerlos como Ready for Build.
 4. **Huecos** — solo si el código/docs muestran un TODO/WIP claro: un BP `Ready for Build` **por hueco**, o listarlo en landscape `gaps` y preguntar en outbox `status` una vez. Preferir `gaps` en landscape si no está claro.
-5. **Informe** — `memory/onboard/ONBOARD-{YYYYMMDD}-001.md` con conteo de BPs, paths, supuestos y estado de seguridad de plataforma.
+5. **Informe** — `memory/onboard/ONBOARD-{YYYYMMDD}-001.md` con conteo de BPs, paths, supuestos, estado de seguridad de plataforma y de operación en Vercel.
 6. **Idempotencia** — si ya hay landscape/BPs Done de un onboard previo: actualizar/merge; no duplicar el mismo capability slug.
 
 ## Outbox `complete`

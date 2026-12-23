@@ -82,6 +82,20 @@ URL=$(vercel --prod --yes)
 
 Si el build remoto falla, no fingir Live. Outbox `blocked` parcial: `main` + URL dev + tag; prod no.
 
+### Smoke post-deploy (obligatorio)
+
+Tras `vercel --prod` en verde, validar health/system de esa URL de producción. Si el proyecto usa base, validar alineación de esquema. **Fallar** si hay 500, 503 o desajuste de esquema. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+
+El workflow de producción del repo (`.github/workflows/deploy-production.yml` o equivalente) debe tener el mismo paso después del deploy. Plantilla: `templates/project/.github/workflows/deploy-production.yml` y `scripts/post-deploy-smoke.sh`.
+
+```bash
+PRODUCTION_URL="$URL" HEALTH_PATH=/api/system/health scripts/post-deploy-smoke.sh
+```
+
+Ajustar `HEALTH_PATH` / `HAS_DATABASE` / `SCHEMA_CHECK_PATH` a lo documentado en el landscape. No imprimir secretos. Sin smoke PASS no hay Live.
+
+El deploy por tag **no** corre migraciones. Si el release cambia esquema, el DR anota cómo se aplicó en prod (flujo explícito aprobado) o `blocked` si no se aplicó.
+
 ## Gates
 
 Dev:
@@ -98,6 +112,8 @@ Prod:
 - [ ] El tag semver ya estaba en `origin` antes de este comando
 - [ ] `vercel --prod --yes` terminó 0
 - [ ] Hay URL de producción
+- [ ] Smoke post-deploy PASS (health/system; esquema si hay base; falla 500/503/desajuste)
+- [ ] El workflow de producción tiene el paso post-deploy, o gap documentado y no se afirma Live
 - [ ] No se usó `--token` en la línea de comando
 - [ ] No se publicó el home InfoSails
 

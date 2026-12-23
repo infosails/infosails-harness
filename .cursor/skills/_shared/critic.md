@@ -63,6 +63,8 @@ Leer BP + landscape + principios ([../design/architecture-principles.md](../desi
 - [ ] Hexagonal; microservicio solo con ADR
 - [ ] Nubes solo Vercel/GCP salvo ADR
 - [ ] Seguridad de plataforma: `secret_scanning`, `push_protection`, `readonly_db_role` con estado (`activo` \| `gap` \| `no aplica` \| `no verificado`)
+- [ ] Operación en Vercel: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging` con estado
+- [ ] Si la historia cambia esquema: migración idempotente, test de consistencia y aplicación en prod documentada en el DS
 - [ ] Mermaid secuencia + componentes
 - [ ] UI: kit documentado + mapa a sus componentes, o `ui-designer` skipped con razón
 - [ ] Paths y contratos suficientes para Build
@@ -100,6 +102,8 @@ Gates de [../build/standards.md](../build/standards.md) **más** relectura de to
 - [ ] Gitleaks PASS; Build Report con comando y versión (`--redact=100`); no solo “Sin secretos”
 - [ ] Tabla Gherkin → Playwright PASS o skip justificado
 - [ ] No PASS inventado; no secretos en el árbol
+- [ ] Si el diff toca esquema: migración idempotente + test de consistencia + aplicación en prod documentada
+- [ ] Persistencia sin `catch` vacío; log estructurado sanitizado (sin PII, SQL ni URLs)
 
 Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejecutable) → fail hacia Design o Discovery + lección.
 
@@ -107,6 +111,7 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 
 - [ ] Landscape con evidencia (stack, repos, módulos, as-built)
 - [ ] Seguridad de plataforma completada por repo (`secret_scanning`, `push_protection`, `readonly_db_role`); gaps listados
+- [ ] Operación en Vercel completada (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`); gaps listados
 - [ ] BPs Done solo con rastro en código/docs; Core `YA_EXISTE`
 - [ ] No Design Packages ni Build Reports inventados
 - [ ] Informe ONBOARD lista qué se creó y qué quedó gap
@@ -118,6 +123,7 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 - [ ] URL Vercel **dev** (alias `-dev`) si eligieron ambos ambientes, o skip si eligieron solo prod o no hubo Vercel
 - [ ] Tag `vMAJOR.MINOR.PATCH` en ese SHA y en `origin`, o skip si no hubo Vercel o el usuario no autorizó prod
 - [ ] URL Vercel **prod** solo después de la autorización y del tag, o skip documentado
+- [ ] Smoke post-deploy PASS en prod (health/system; esquema si hay base), o skip si no hubo Vercel
 - [ ] No hay tag ni `vercel --prod` si `approve:prod` no está `done` con un sí explícito
 - [ ] Sin `--force` (commits ni tags); sin secretos en el DR
 - [ ] Home **después** del DR; el home no está tagueado; playground-kit no pusheado

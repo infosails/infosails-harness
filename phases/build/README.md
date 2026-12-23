@@ -20,6 +20,8 @@ Ver `.cursor/skills/build/standards.md`:
 - **E2E** con **Playwright**, escenarios del blueprint en **Gherkin**
 - Garantizar (o **pedir**) lo necesario para correr pruebas: BASE_URL, datos, browsers
 - Si faltan **claves/secretos/accesos** → pedirlos al usuario (no inventar)
+- Si el diff toca **esquema**: migración idempotente + test de consistencia + aplicación en prod documentada
+- Persistencia: log estructurado sanitizado; nunca catch vacío
 
 ## Agentes internos
 

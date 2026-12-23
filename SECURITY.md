@@ -27,7 +27,7 @@ En este repo importa sobre todo:
 - Scripts (`install`, `init-project`, `update-project`, `pack`, `playground`, `record-usage`)
 - Hook de tokens (`.cursor/hooks.json` → no debe filtrar secretos)
 - Skills de Deploy (git push, Vercel) y Build (no inventar ni commitear secretos; gate Gitleaks)
-- Templates que se copian a proyectos (`.env.example`, rules, `.gitleaks.toml`, `secret-scan.yml`)
+- Templates que se copian a proyectos (`.env.example`, rules, `.gitleaks.toml`, `secret-scan.yml`, `deploy-production.yml`, `post-deploy-smoke.sh`)
 
 Fuera de alcance típico (infórmalo igual si no estás seguro):
 

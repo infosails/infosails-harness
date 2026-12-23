@@ -223,6 +223,7 @@ El kit trae políticas de org (nubes, hexagonal, gates). El **producto** decide 
 | Gates de Build (TDD, cov, CCN, SAST, Gitleaks, e2e) | Stack de tests del repo |
 | Un design system **por producto**, documentado | **Cuál** kit UI (shadcn, MUI, custom, ninguno, InfoSails, …) |
 | Deploy a `main`, vercel dev, tag semver y `vercel --prod` | Tokens, protección de `main`, bump (`patch` si no dices otro), apps linkeadas |
+| Producción en Vercel: smoke post-deploy, esquema con migración + test, logs de persistencia sin silencio | Paths de health y cómo se aplica cada migración en prod |
 
 UI: si el landscape está vacío, Design **pregunta**. No asume `@infosails/design-system`. Guía: [`.cursor/skills/design/ui-designer.md`](.cursor/skills/design/ui-designer.md).
 
@@ -449,7 +450,7 @@ flowchart TB
 |---------|--------------|-----------|
 | `blueprints/` | Discovery / Onboard | Historias; Onboard escribe **Done** (as-built) |
 | `bugs/` | Bug | Bug Briefs |
-| `architecture/` | Design / Onboard | Landscape, ADRs, as-built, repos, infra, seguridad de plataforma |
+| `architecture/` | Design / Onboard | Landscape, ADRs, as-built, repos, infra, seguridad de plataforma, operación en Vercel |
 | `designs/` | Design | Design Packages (input de Build) |
 | `builds/` | Build | Build Reports (gates TDD/cov/mutación/SAST/Gitleaks/e2e) |
 | `onboard/` | Onboard | Informe de seed brownfield |
@@ -593,7 +594,7 @@ Deploy pregunta los ambientes y después commitea y pushea a **`main`**:
 2. **Repos de producto** — el código en `main`.
 3. **Dev** — solo si eligieron ambos: `vercel deploy --yes` **sin** `--prod`, y alias de esa URL al host de producción con `-dev` al final (`acme.vercel.app` → `acme-dev.vercel.app`).
 4. **Autorización** — pregunta si haces el tag y `vercel --prod`. Si hubo dev, muestra esa URL. Elegir “solo prod” no alcanza.
-5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag) y, después, `vercel --prod --yes`.
+5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag) y, después, `vercel --prod --yes`. Tras prod, smoke de health/system (y esquema si hay base). 500, 503 o desajuste → no Live.
 6. **Home** — `memory/` (el informe DR va en ese commit). No se publica en Vercel y no se taguea.
 
 Bump por defecto: **patch** (`v1.2.3` → `v1.2.4`). Si no hay tags, el primero es `v0.1.0` (`v1.0.0` si pides `major`). Di `minor` o `major` al activar Deploy si quieres otro salto.
@@ -662,6 +663,7 @@ flowchart TB
 | Arquitectura | **Hexagonal**; microservicios solo con ADR y necesidad absoluta. |
 | UI | El **producto elige** el kit (shadcn, MUI, InfoSails, custom, ninguno, …). Sin default. Documentar en landscape. Cambiar de kit = ADR. Preguntar tema/sabor/densidad/features. |
 | Diagramas | Mermaid de **componentes** y **secuencia** en landscape, ADRs relevantes y Design Packages. |
+| Producción Vercel | Smoke post-deploy (health/system; esquema si hay base; falla 500/503/desajuste). PR de esquema: migración idempotente + test de consistencia + aplicación en prod documentada (el tag no migra solo). Persistencia: log sanitizado, nunca catch vacío. Guía: [`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md). |
 
 ---
 
@@ -956,7 +958,7 @@ infosails-harness/
 │   ├── build/                ← + standards, sast, gitleaks, complexity
 │   ├── onboard/              ← seed brownfield
 │   ├── deploy/               ← git main, vercel dev, tag semver, vercel --prod
-│   └── _shared/              ← lead-subagents, graph, critic, lessons
+│   └── _shared/              ← lead-subagents, graph, critic, lessons, vercel-production
 ├── .cursor/hooks.json        ← stop → scripts/record-usage (playground / kit)
 ├── templates/                ← blueprints, DS, ADR, build-report, onboard, deploy-report, project/
 ├── schemas/                  ← JSON Schema de artefactos
@@ -1010,6 +1012,7 @@ infosails-harness/
 | Deploy | `.cursor/skills/deploy/SKILL.md` |
 | Deploy (git a main) | `.cursor/skills/deploy/git.md` |
 | Deploy (Vercel dev y prod) | `.cursor/skills/deploy/vercel.md` |
+| Producción en Vercel | `.cursor/skills/_shared/vercel-production.md` |
 | Variables de entorno | `README.md` §12 |
 
 ### Artefactos (templates)
@@ -1046,6 +1049,8 @@ El playground y `dist/` no van al git. No subas `.env`.
 Vulnerabilidades en privado: [SECURITY.md](SECURITY.md) o un [GitHub Security Advisory](https://github.com/infosails/infosails-harness/security/advisories/new). No las reportes como issue público.
 
 El CI corre gitleaks sobre el historial completo (`--redact=100`). Build exige el mismo gate; Deploy no pushea ni publica si el Build Report no trae Gitleaks en PASS.
+
+Los proyectos en Vercel deben cumplir el estándar de producción: smoke post-deploy, cambios de esquema con migración y test, y logs de persistencia sin silencio ([`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md)).
 
 ---
 
