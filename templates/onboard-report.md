@@ -10,7 +10,7 @@
 * Blueprints Done:
 * Landscape actualizado: sí | no
 * Seguridad de plataforma (`secret_scanning`, `push_protection`, `readonly_db_role`):
-* Operación en Vercel (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`):
+* Operación en Vercel (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`, `deep_health`):
 * Gaps listados:
 
 ## Artefactos creados / actualizados

@@ -77,7 +77,7 @@ Si la sección de infra está vacía: asumir baseline **Vercel + GCP** del templ
 
 Sobre **seguridad de plataforma**, anotar `secret_scanning`, `push_protection` y `readonly_db_role` (estados: `activo` | `gap` | `no aplica` | `no verificado`). Si la sección está vacía, o la historia toca repos, CI o datos: comprobar cada repo de producto (sin imprimir secretos) y completar landscape. Si falta o no se pudo verificar → `gap` / `no verificado`. No asumas `activo`. No cierres Design con la sección vacía.
 
-Sobre **operación en Vercel**, anotar `post_deploy_smoke`, `schema_change_rule` y `persistence_logging` ([../_shared/vercel-production.md](../_shared/vercel-production.md)). Si la sección está vacía, o la historia toca deploy, CI o datos: comprobar el workflow de producción y completar landscape. Si la historia cambia esquema: el DS documenta migración idempotente, test de consistencia y cómo se aplica en prod (el tag no migra solo). No cierres Design con la sección vacía.
+Sobre **operación en Vercel**, anotar `post_deploy_smoke`, `schema_change_rule`, `persistence_logging` y `deep_health` ([../_shared/vercel-production.md](../_shared/vercel-production.md)). Si la sección está vacía, o la historia toca deploy, CI o datos: comprobar el workflow de producción, el health profundo si hay base, y completar landscape. Si la historia cambia esquema: el DS documenta migración idempotente, test de consistencia y cómo se aplica en prod (el tag no migra solo). No cierres Design con la sección vacía.
 
 ## Architect — aplicación + infraestructura
 

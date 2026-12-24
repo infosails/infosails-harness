@@ -74,5 +74,5 @@ Sin Vercel: `choose:targets`, `gate:vercel:dev`, `approve:prod`, `gate:tag` y `g
 2. Seguir [vercel.md](vercel.md) § Fase prod. Solo si hubo sí en `approve:prod` y el tag de ese repo ya está en `origin`.
 3. Si existe `.github/workflows/deploy-production.yml`, **no** corras `vercel --prod`: espera el workflow del tag. Si no existe, `vercel --prod --yes`.
 4. No pushear git. No mover el tag. No tocar `director-state.json`.
-5. Tras prod en verde: smoke contra el alias de producción, no contra la URL única con hash ([vercel.md](vercel.md), [../_shared/vercel-production.md](../_shared/vercel-production.md)). 500, 503 o desajuste de esquema → fail.
+5. Tras prod en verde: smoke contra el alias de producción, no contra la URL única con hash ([vercel.md](vercel.md), [../_shared/vercel-production.md](../_shared/vercel-production.md)). 500, 503, desajuste de esquema o falta de `no-store` en health profundo → fail.
 6. Devolver: URL de producción (alias), smoke PASS/FAIL, exit code, error exacto.

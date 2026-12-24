@@ -1,0 +1,22 @@
+---
+description: Operación en Vercel — persistencia, integraciones críticas y health profundo
+alwaysApply: true
+---
+
+# Operación en Vercel
+
+Guía canónica: `.cursor/skills/_shared/vercel-production.md`. Checklist de revisión / @Auditor en esa guía.
+
+## Persistencia e integraciones críticas
+
+- Prohibido `catch` vacío, swallow, o `console.warn` como único rastro de un fallo de escritura, persistencia o integración crítica.
+- Cada fallo emite `console.error` estructurado: `event`/`operation`, código sanitizado, `correlationId`/`requestId` si hay.
+- Nunca PII, tokens, secretos, payloads personales, SQL crudo ni URLs de conexión en el log ni en la respuesta HTTP.
+
+## Health profundo si hay base
+
+- Path canónico: `/api/health`. Conservar `/health` o `/api/system/health` si ya los consumen, con el mismo contrato.
+- Validar conexión (lectura liviana) y esquema/migraciones esperadas.
+- 200 sano, 503 degradado, `Cache-Control: no-store`, fail-closed.
+- Público: solo `{ "status": "ok" | "degraded" }`. Autenticado: según el patrón del repo (Bearer de system check, solo el nombre de la variable).
+- Sin base: no aplica.

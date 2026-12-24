@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Smoke post-deploy: health/system y, si hay base, alineación de esquema.
-# Falla con 500, 503 o desajuste de esquema. No imprime secretos ni cuerpos.
+# Smoke post-deploy: health profundo (/api/health o path compatible) y, si hay base, esquema.
+# Falla con 500, 503, desajuste de esquema, o sin Cache-Control: no-store cuando hay base.
+# No imprime secretos ni cuerpos.
 set -euo pipefail
 
 fail() {
@@ -20,7 +21,9 @@ if [[ "$host" =~ -[a-z0-9]{9}\.vercel\.app$ ]] || [[ "$host" =~ -[a-z0-9]{9}-[a-
   fail "PRODUCTION_URL es la URL única del deployment (SSO). Usa vars.PRODUCTION_BASE_URL o el alias de producción."
 fi
 
-HEALTH_PATH="${HEALTH_PATH:-/api/system/health}"
+# Default de plantilla nueva: /api/health. Productos con /health o /api/system/health
+# ya consumidos definen HEALTH_PATH a ese path (mismo contrato profundo si hay base).
+HEALTH_PATH="${HEALTH_PATH:-/api/health}"
 SCHEMA_PATH="${SCHEMA_CHECK_PATH:-}"
 HAS_DATABASE="${HAS_DATABASE:-}"
 
@@ -52,13 +55,29 @@ check_url() {
   fi
 }
 
+check_no_store() {
+  local path="$1"
+  local url="${BASE_URL}${path}"
+  local headers
+  local curl_args=(-sS -D - -o /dev/null --max-time 30)
+  if [[ -n "${SYSTEM_CHECK_SECRET:-}" ]]; then
+    curl_args+=(-H "Authorization: Bearer ${SYSTEM_CHECK_SECRET}")
+  fi
+  headers="$(curl "${curl_args[@]}" "$url")" || fail "no se pudieron leer headers de ${path}"
+  if ! printf '%s\n' "$headers" | grep -qiE '^Cache-Control:.*no-store'; then
+    fail "${path} no envía Cache-Control: no-store"
+  fi
+  echo "smoke ${path} -> Cache-Control no-store"
+}
+
 check_url "$HEALTH_PATH"
 
 if [[ "$HAS_DATABASE" == "1" || "$HAS_DATABASE" == "true" ]]; then
+  check_no_store "$HEALTH_PATH"
   if [[ -n "$SCHEMA_PATH" ]]; then
     check_url "$SCHEMA_PATH"
   else
-    # El health/system del producto debe fallar 503 si el esquema no alinea.
+    # El health profundo del producto debe fallar 503 si el esquema no alinea.
     echo "smoke esquema: cubierto por ${HEALTH_PATH} (definir SCHEMA_CHECK_PATH si hay endpoint propio)"
   fi
 fi

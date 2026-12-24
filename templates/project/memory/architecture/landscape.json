@@ -43,7 +43,7 @@
   "data_ownership": [],
   "cross_cutting": {
     "auth": null,
-    "observability": "smoke post-deploy; logs de persistencia sanitizados",
+    "observability": "smoke post-deploy; logs de persistencia sanitizados; health profundo si hay base",
     "config": null
   },
   "security_platform": {
@@ -67,7 +67,7 @@
     "post_deploy_smoke": {
       "status": "no verificado",
       "evidence": null,
-      "notes": "Paso post-deploy en deploy-production.yml o equivalente: health/system y esquema si hay base. Falla con 500, 503 o desajuste. no aplica si no hay Vercel."
+      "notes": "Paso post-deploy en deploy-production.yml o equivalente: health profundo si hay base, y esquema. Falla con 500, 503 o desajuste. no aplica si no hay Vercel."
     },
     "schema_change_rule": {
       "status": "no verificado",
@@ -77,7 +77,12 @@
     "persistence_logging": {
       "status": "no verificado",
       "evidence": null,
-      "notes": "Fallos de persistencia con log estructurado sanitizado (sin PII, SQL ni URLs). no aplica si no hay persistencia."
+      "notes": "Fallos de persistencia e integraciones críticas con console.error estructurado sanitizado (sin PII, SQL, tokens ni URLs). Sin catch vacío ni solo console.warn. no aplica si no hay persistencia ni integraciones críticas."
+    },
+    "deep_health": {
+      "status": "no verificado",
+      "evidence": null,
+      "notes": "/api/health o path compatible: conexión + esquema/migraciones; 200/503; Cache-Control no-store; fail-closed; sin fugas. no aplica si no hay base."
     }
   },
   "constraints": [

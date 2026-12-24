@@ -223,7 +223,7 @@ El kit trae políticas de org (nubes, hexagonal, gates). El **producto** decide 
 | Gates de Build (TDD, cov, CCN, SAST, Gitleaks, e2e) | Stack de tests del repo |
 | Un design system **por producto**, documentado | **Cuál** kit UI (shadcn, MUI, custom, ninguno, InfoSails, …) |
 | Deploy a `main`, vercel dev, tag semver y `vercel --prod` | Tokens, protección de `main`, bump (`patch` si no dices otro), apps linkeadas |
-| Producción en Vercel: smoke post-deploy, esquema con migración + test, logs de persistencia sin silencio | Paths de health y cómo se aplica cada migración en prod |
+| Producción en Vercel: smoke post-deploy, esquema con migración + test, logs de persistencia sin silencio, health profundo si hay base | Paths de health y cómo se aplica cada migración en prod |
 
 UI: si el landscape está vacío, Design **pregunta**. No asume `@infosails/design-system`. Guía: [`.cursor/skills/design/ui-designer.md`](.cursor/skills/design/ui-designer.md).
 
@@ -594,7 +594,7 @@ Deploy pregunta los ambientes y después commitea y pushea a **`main`**:
 2. **Repos de producto** — el código en `main`.
 3. **Dev** — solo si eligieron ambos: `vercel deploy --yes` **sin** `--prod`, y alias de esa URL al host de producción con `-dev` al final (`acme.vercel.app` → `acme-dev.vercel.app`).
 4. **Autorización** — pregunta si haces el tag y `vercel --prod`. Si hubo dev, muestra esa URL. Elegir “solo prod” no alcanza.
-5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag). Si el repo tiene `deploy-production.yml`, solo GitHub Actions publica; si no, `vercel --prod --yes`. Tras prod, smoke contra el alias de health/system (y esquema si hay base). 500, 503 o desajuste → no Live.
+5. **Prod** — solo si autorizas: tag anotado `vX.Y.Z` en ese SHA (push del tag). Si el repo tiene `deploy-production.yml`, solo GitHub Actions publica; si no, `vercel --prod --yes`. Tras prod, smoke contra el alias del health profundo (y esquema si hay base). 500, 503 o desajuste → no Live.
 6. **Home** — `memory/` (el informe DR va en ese commit). No se publica en Vercel y no se taguea.
 
 Bump por defecto: **patch** (`v1.2.3` → `v1.2.4`). Si no hay tags, el primero es `v0.1.0` (`v1.0.0` si pides `major`). Di `minor` o `major` al activar Deploy si quieres otro salto.
@@ -663,7 +663,7 @@ flowchart TB
 | Arquitectura | **Hexagonal**; microservicios solo con ADR y necesidad absoluta. |
 | UI | El **producto elige** el kit (shadcn, MUI, InfoSails, custom, ninguno, …). Sin default. Documentar en landscape. Cambiar de kit = ADR. Preguntar tema/sabor/densidad/features. |
 | Diagramas | Mermaid de **componentes** y **secuencia** en landscape, ADRs relevantes y Design Packages. |
-| Producción Vercel | Smoke post-deploy (health/system; esquema si hay base; falla 500/503/desajuste). PR de esquema: migración idempotente + test de consistencia + aplicación en prod documentada (el tag no migra solo). Persistencia: log sanitizado, nunca catch vacío. Guía: [`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md). |
+| Producción Vercel | Smoke post-deploy (health profundo si hay base; esquema; falla 500/503/desajuste). PR de esquema: migración idempotente + test de consistencia + aplicación en prod documentada (el tag no migra solo). Persistencia e integraciones críticas: `console.error` sanitizado; nunca catch vacío ni solo `console.warn`. Health `/api/health` (o path compatible): conexión + esquema; 200/503; `no-store`. Guía: [`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md). |
 
 ---
 
@@ -1050,7 +1050,7 @@ Vulnerabilidades en privado: [SECURITY.md](SECURITY.md) o un [GitHub Security Ad
 
 El CI corre gitleaks sobre el historial completo (`--redact=100`). Build exige el mismo gate; Deploy no pushea ni publica si el Build Report no trae Gitleaks en PASS.
 
-Los proyectos en Vercel deben cumplir el estándar de producción: smoke post-deploy, cambios de esquema con migración y test, y logs de persistencia sin silencio ([`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md)).
+Los proyectos en Vercel deben cumplir el estándar de producción: smoke post-deploy, cambios de esquema con migración y test, logs de persistencia e integraciones críticas sin silencio, y health profundo si hay base ([`.cursor/skills/_shared/vercel-production.md`](.cursor/skills/_shared/vercel-production.md)).
 
 ---
 

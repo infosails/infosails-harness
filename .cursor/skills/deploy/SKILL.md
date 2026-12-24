@@ -201,7 +201,7 @@ Prod (solo si el tag ya está en `origin`):
 - [ ] Si hay `deploy-production.yml`: solo GitHub Actions publicó; no hubo `vercel --prod`
 - [ ] Si no hay ese workflow: `vercel --prod --yes` exit 0
 - [ ] URL de producción en el DR = alias/dominio estable, no host único con hash
-- [ ] Smoke post-deploy PASS contra ese alias (health/system; esquema si hay base; 500/503/desajuste = fail)
+- [ ] Smoke post-deploy PASS contra ese alias (health profundo si hay base; esquema; 500/503/desajuste/`no-store` = fail)
 - [ ] Auth por `VERCEL_TOKEN` o sesión; no `--token` en el comando
 
 Si `main` está protegida → `blocked` git (no Vercel, no tag).  

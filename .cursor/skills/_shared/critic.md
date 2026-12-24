@@ -63,7 +63,7 @@ Leer BP + landscape + principios ([../design/architecture-principles.md](../desi
 - [ ] Hexagonal; microservicio solo con ADR
 - [ ] Nubes solo Vercel/GCP salvo ADR
 - [ ] Seguridad de plataforma: `secret_scanning`, `push_protection`, `readonly_db_role` con estado (`activo` \| `gap` \| `no aplica` \| `no verificado`)
-- [ ] Operación en Vercel: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging` con estado
+- [ ] Operación en Vercel: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`, `deep_health` con estado
 - [ ] Si la historia cambia esquema: migración idempotente, test de consistencia y aplicación en prod documentada en el DS
 - [ ] Mermaid secuencia + componentes
 - [ ] UI: kit documentado + mapa a sus componentes, o `ui-designer` skipped con razón
@@ -103,7 +103,9 @@ Gates de [../build/standards.md](../build/standards.md) **más** relectura de to
 - [ ] Tabla Gherkin → Playwright PASS o skip justificado
 - [ ] No PASS inventado; no secretos en el árbol
 - [ ] Si el diff toca esquema: migración idempotente + test de consistencia + aplicación en prod documentada
-- [ ] Persistencia sin `catch` vacío; log estructurado sanitizado (sin PII, SQL ni URLs)
+- [ ] Persistencia e integraciones críticas: sin `catch` vacío ni solo `console.warn`; `console.error` estructurado sanitizado (sin PII, SQL, tokens ni URLs)
+- [ ] Si hay base: health profundo conforme ([vercel-production.md](vercel-production.md) § 4) o n/a justificado
+- [ ] Checklist de revisión / @Auditor de [vercel-production.md](vercel-production.md) aplicada si el diff toca persistencia, health o esquema
 
 Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejecutable) → fail hacia Design o Discovery + lección.
 
@@ -111,7 +113,7 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 
 - [ ] Landscape con evidencia (stack, repos, módulos, as-built)
 - [ ] Seguridad de plataforma completada por repo (`secret_scanning`, `push_protection`, `readonly_db_role`); gaps listados
-- [ ] Operación en Vercel completada (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`); gaps listados
+- [ ] Operación en Vercel completada (`post_deploy_smoke`, `schema_change_rule`, `persistence_logging`, `deep_health`); gaps listados
 - [ ] BPs Done solo con rastro en código/docs; Core `YA_EXISTE`
 - [ ] No Design Packages ni Build Reports inventados
 - [ ] Informe ONBOARD lista qué se creó y qué quedó gap
@@ -125,7 +127,7 @@ Si el DS es impracticable (sin paths, sin contratos, UI sin mapa, Gherkin inejec
 - [ ] URL Vercel **prod** solo después de la autorización y del tag, o skip documentado
 - [ ] URL de prod es el alias/dominio estable, no la URL única con hash
 - [ ] Si hay `deploy-production.yml`: no hubo `vercel --prod` además del workflow del tag
-- [ ] Smoke post-deploy PASS contra el alias (health/system; esquema si hay base), o skip si no hubo Vercel
+- [ ] Smoke post-deploy PASS contra el alias (health profundo si hay base; esquema; `no-store`), o skip si no hubo Vercel
 - [ ] No hay tag ni publicación de prod si `approve:prod` no está `done` con un sí explícito
 - [ ] Sin `--force` (commits ni tags); sin secretos en el DR
 - [ ] Home **después** del DR; el home no está tagueado; playground-kit no pusheado

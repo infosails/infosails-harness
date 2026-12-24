@@ -91,14 +91,16 @@ Estándar: `.cursor/skills/_shared/vercel-production.md`.
 Estados válidos: `activo` | `gap` | `no aplica` | `no verificado`.
 Si el control falta, el estado es `gap`. Si no se pudo comprobar, `no verificado` (también es hueco). No asumas `activo`.
 `post_deploy_smoke`: `no aplica` si el producto no se publica en Vercel.
-`schema_change_rule` y `persistence_logging`: `no aplica` si no hay base / persistencia.
+`schema_change_rule` y `deep_health`: `no aplica` si no hay base.
+`persistence_logging`: `no aplica` si no hay persistencia ni integraciones críticas.
 No imprimas valores de variables.
 
 | Control | Estado | Evidencia (sin secretos) | Notas |
 |---------|--------|--------------------------|-------|
-| `post_deploy_smoke` | no verificado | | Paso post-deploy en `.github/workflows/deploy-production.yml` (o equivalente): health/system y, si hay base, esquema. Falla con 500, 503 o desajuste |
+| `post_deploy_smoke` | no verificado | | Paso post-deploy en `.github/workflows/deploy-production.yml` (o equivalente): health profundo si hay base, y esquema. Falla con 500, 503 o desajuste |
 | `schema_change_rule` | no verificado | | PR de esquema: migración idempotente + test de consistencia + cómo se aplica en prod (el tag no migra solo) |
-| `persistence_logging` | no verificado | | Fallos de persistencia con log estructurado sanitizado; sin catch vacío |
+| `persistence_logging` | no verificado | | Fallos de persistencia e integraciones críticas con `console.error` estructurado sanitizado; sin catch vacío ni solo `console.warn` |
+| `deep_health` | no verificado | | `/api/health` (o path compatible): conexión + esquema; 200/503; `Cache-Control: no-store`; fail-closed; sin fugas. `no aplica` si no hay base |
 
 Cada control que no esté `activo` o `no aplica` va también a § Huecos conocidos.
 
@@ -134,13 +136,13 @@ sequenceDiagram
 
 ## 7. Cross-cutting
 * Auth / tenancy:
-* Observabilidad: smoke post-deploy; logs de persistencia sanitizados (sin PII, SQL ni URLs de conexión). Ver § Operación en Vercel
+* Observabilidad: smoke post-deploy; logs de persistencia e integraciones críticas con `console.error` sanitizado; health profundo si hay base. Ver § Operación en Vercel
 * Config / feature flags:
 
 ## 8. Restricciones vigentes
 * Nubes = Vercel + GCP, suites completas (ver §3)
 * Hexagonal + anti-microservicio por defecto (ver §3b)
-* Operación en Vercel: smoke post-deploy, regla de esquema y logs sin silencio (ver § Operación en Vercel)
+* Operación en Vercel: smoke post-deploy, regla de esquema, logs sin silencio y health profundo si hay base (ver § Operación en Vercel)
 * 
 
 ## 9. Huecos conocidos

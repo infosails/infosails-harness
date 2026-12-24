@@ -65,6 +65,7 @@ Todo proyecto publicado en Vercel cumple [../_shared/vercel-production.md](../_s
 
 - Smoke post-deploy de health/system y, si hay base, alineación de esquema. Falla con 500, 503 o desajuste.
 - Cambio de esquema: migración idempotente, test de consistencia y aplicación en prod documentada. El deploy por tag no migra solo.
-- Persistencia: nunca silenciar el fallo; log estructurado sanitizado (sin PII, SQL ni credenciales).
+- Persistencia e integraciones críticas: nunca silenciar el fallo (`catch` vacío o solo `console.warn`); `console.error` estructurado sanitizado (sin PII, SQL, tokens ni credenciales).
+- Si hay base: health profundo `/api/health` (o path compatible) con conexión y esquema; 200/503; `Cache-Control: no-store`; fail-closed; sin fugas.
 
-Onboard y Design registran `post_deploy_smoke`, `schema_change_rule` y `persistence_logging` en el landscape.
+Onboard y Design registran `post_deploy_smoke`, `schema_change_rule`, `persistence_logging` y `deep_health` en el landscape.
