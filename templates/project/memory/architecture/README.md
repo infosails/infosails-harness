@@ -34,7 +34,7 @@ Onboard (seed) y Design completan `## Seguridad de plataforma` en `landscape.md`
 
 ## Operación en Vercel
 
-Onboard y Design completan `## Operación en Vercel` y `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`. Guía: `.cursor/skills/_shared/vercel-production.md`. El tag de deploy no corre migraciones solo.
+Onboard y Design completan `## Operación en Vercel` y `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`, `deep_health`. Guía: `.cursor/skills/_shared/vercel-production.md`. El tag de deploy no corre migraciones solo.
 
 ## As-built
 

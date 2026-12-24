@@ -155,7 +155,7 @@ Sin payloads ofensivos; solo lectura de **cada repo** de la lista resuelta:
 - Docs: README, `docs/`, OpenAPI/Swagger, ADRs ya en repo  
 - Tests/e2e como evidencia de comportamiento  
 - Seguridad de plataforma: secret scanning, push protection, rol DB de solo lectura (ver abajo)
-- Operación en Vercel: smoke post-deploy, regla de esquema, logs de persistencia (ver abajo)
+- Operación en Vercel: smoke post-deploy, regla de esquema, logs de persistencia, health profundo (ver abajo)
 - Ignorar: `node_modules/`, `dist/`, `.git/`, secrets, dumps
 
 ### Seguridad de plataforma (obligatorio en el seed)
@@ -170,11 +170,12 @@ Por **cada** repo de producto, completar landscape `## Seguridad de plataforma` 
 
 ### Operación en Vercel (obligatorio en el seed)
 
-Por **cada** repo de producto publicado en Vercel, completar landscape `## Operación en Vercel` y `landscape.json` → `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`. Estados: `activo` | `gap` | `no aplica` | `no verificado`. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+Por **cada** repo de producto publicado en Vercel, completar landscape `## Operación en Vercel` y `landscape.json` → `vercel_production`. Controles: `post_deploy_smoke`, `schema_change_rule`, `persistence_logging`, `deep_health`. Estados: `activo` | `gap` | `no aplica` | `no verificado`. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
 
 - Smoke: existe `.github/workflows/deploy-production.yml` (o equivalente) con paso **después** del deploy que consulta health/system y, si hay base, esquema; falla con 500, 503 o desajuste. Sin Vercel → `no aplica`.
 - Esquema: hay migraciones idempotentes y un test de consistencia esquema/código vs SQL; está documentado cómo se aplican en prod. Sin base → `no aplica`.
-- Persistencia: no hay `catch` vacío / swallow; hay log estructurado sanitizado. Sin persistencia → `no aplica`.
+- Persistencia: no hay `catch` vacío / swallow ni solo `console.warn`; hay `console.error` estructurado sanitizado. Sin persistencia ni integraciones críticas → `no aplica`.
+- Health profundo: si hay base, `/api/health` (o `/health` / `/api/system/health` compatible) valida conexión y esquema; 200/503; `Cache-Control: no-store`; fail-closed; sin fugas. Sin base → `no aplica`.
 - Si falta → `gap`. Si no se pudo comprobar → `no verificado`. No asumas `activo`. No imprimas secretos.
 - Cada control que no esté `activo` o `no aplica` va a `gaps` / § Huecos y al informe ONBOARD.
 

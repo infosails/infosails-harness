@@ -4,7 +4,7 @@
 > **Blueprint / Bug:** [BP-ID | BUG-ID]
 > **Status:** Ready for Deploy | Blocked
 > **Creado por:** Build Lead
-> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Gitleaks · Playwright + Gherkin · esquema · persistencia sin silencio
+> **Estándares:** TDD · cobertura ≥85% · mutación · SAST · Gitleaks · Playwright + Gherkin · esquema · persistencia sin silencio · health profundo
 
 ## 1. Resumen
 * 
@@ -112,10 +112,17 @@ Herramienta + comando:
 * Cómo se aplica en producción (el tag no migra solo):
 * Gate: PASS / FAIL / n/a
 
-## 5e. Persistencia (observabilidad sin silencio)
-* ¿Hay escrituras a store?: sí / no
-* ¿Catch vacío o swallow?: no (obligatorio)
-* Log estructurado sanitizado (sin PII, SQL, credenciales ni URLs): sí / n/a
+## 5e. Persistencia e integraciones críticas (observabilidad sin silencio)
+* ¿Hay escrituras a store o integraciones críticas?: sí / no
+* ¿Catch vacío, swallow o solo `console.warn`?: no (obligatorio)
+* `console.error` estructurado sanitizado (`event`/`operation`, código, `requestId` si hay; sin PII, SQL, tokens, payloads ni URLs): sí / n/a
+* Gate: PASS / FAIL / n/a
+
+## 5f. Health profundo (si hay base)
+* Path (`/api/health` o compatible `/health` / `/api/system/health`):
+* Conexión (lectura liviana) + esquema/migraciones: sí / n/a
+* 200 sano / 503 degradado; `Cache-Control: no-store`; fail-closed: sí / n/a
+* Respuesta sin secretos, SQL, stacks ni PII: sí / n/a
 * Gate: PASS / FAIL / n/a
 
 ## 6. E2E (Playwright + Gherkin)
@@ -149,7 +156,8 @@ Herramienta + comando:
 * [ ] Guardrails DS
 * [ ] Todos los escenarios Gherkin PASS (o N/A)
 * [ ] Esquema: migración idempotente + test de consistencia + aplicación en prod (o n/a)
-* [ ] Persistencia sin silencio (log sanitizado) (o n/a)
+* [ ] Persistencia e integraciones críticas sin silencio (`console.error` sanitizado) (o n/a)
+* [ ] Health profundo si hay base (`/api/health` o path compatible; 200/503; `no-store`) (o n/a)
 
 ## 8. Cambios principales
 | Path | Cambio |

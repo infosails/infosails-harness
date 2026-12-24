@@ -52,7 +52,7 @@ Anotado sobre el SHA de `main`, pusheado a `origin` **antes** de publicar prod. 
 |-----|------|------------------------|-------------|-------|------|
 | | | https://… | Actions `deploy-production.yml` \| `vercel --prod --yes` | PASS / FAIL / skipped | o skipped: no es Vercel / sin link |
 
-La URL es el alias/dominio estable, no el host único con hash. Smoke: health/system y, si hay base, esquema. 500, 503 o desajuste → FAIL. Sin PASS no es Live.
+La URL es el alias/dominio estable, no el host único con hash. Smoke: health profundo si hay base (`/api/health` o path compatible) y esquema. 500, 503, desajuste o falta de `no-store` → FAIL. Sin PASS no es Live.
 
 ## 6. Git (home — memoria del producto)
 

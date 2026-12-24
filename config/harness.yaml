@@ -254,8 +254,11 @@ org:
       y, si hay base, alineación de esquema (falla 500, 503 o desajuste).
       PR de esquema: migración idempotente, test de consistencia y aplicación
       en prod documentada. El tag no corre migraciones salvo flujo aprobado.
-      Persistencia: nunca silenciar el fallo; log estructurado sanitizado
-      (sin PII, SQL ni URLs de conexión).
+      Persistencia e integraciones críticas: nunca silenciar el fallo
+      (catch vacío o solo console.warn); console.error estructurado sanitizado
+      (sin PII, SQL, tokens ni URLs de conexión).
+      Si hay base: health profundo /api/health (o path compatible) con
+      conexión y esquema; 200/503; Cache-Control no-store; fail-closed.
 
 lifecycle:
   phases:

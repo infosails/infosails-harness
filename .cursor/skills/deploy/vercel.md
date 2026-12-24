@@ -88,17 +88,17 @@ Si el build remoto o el workflow fallan, no fingir Live. Outbox `blocked` parcia
 
 ### Smoke post-deploy (obligatorio)
 
-Tras prod en verde, validar health/system del **alias de producción**. Si el proyecto usa base, validar alineación de esquema. **Fallar** si hay 500, 503 o desajuste de esquema. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+Tras prod en verde, validar health/system del **alias de producción**. Si el proyecto usa base, el path es el health profundo (`/api/health` o el compatible documentado) y se valida alineación de esquema. **Fallar** si hay 500, 503, desajuste de esquema, o falta `Cache-Control: no-store` en ese health. Guía: [../_shared/vercel-production.md](../_shared/vercel-production.md).
 
 No pegarle a la URL única del deployment: con Standard Protection responde 302 a SSO.
 
 El workflow de producción del repo debe tener el mismo paso después del deploy. Plantilla: `templates/project/.github/workflows/deploy-production.yml` y `scripts/post-deploy-smoke.sh`.
 
 ```bash
-PRODUCTION_URL="$ALIAS_PROD" HEALTH_PATH=/api/system/health scripts/post-deploy-smoke.sh
+PRODUCTION_URL="$ALIAS_PROD" HEALTH_PATH=/api/health scripts/post-deploy-smoke.sh
 ```
 
-Ajustar `HEALTH_PATH` / `HAS_DATABASE` / `SCHEMA_CHECK_PATH` a lo documentado en el landscape. No imprimir secretos. Sin smoke PASS no hay Live.
+Ajustar `HEALTH_PATH` / `HAS_DATABASE` / `SCHEMA_CHECK_PATH` a lo documentado en el landscape (`/api/health`, o `/health` / `/api/system/health` si ya son el path de los consumidores). No imprimir secretos. Sin smoke PASS no hay Live.
 
 El deploy por tag **no** corre migraciones. Si el release cambia esquema, el DR anota cómo se aplicó en prod (flujo explícito aprobado) o `blocked` si no se aplicó.
 
@@ -119,7 +119,7 @@ Prod:
 - [ ] Si hay `deploy-production.yml`: publicó solo GitHub Actions; no se corrió `vercel --prod`
 - [ ] Si no hay ese workflow: `vercel --prod --yes` terminó 0
 - [ ] Hay URL de producción = alias/dominio estable, no el host único con hash
-- [ ] Smoke post-deploy PASS contra ese alias (health/system; esquema si hay base; falla 500/503/desajuste)
+- [ ] Smoke post-deploy PASS contra ese alias (health profundo si hay base; esquema; falla 500/503/desajuste; `no-store` si hay base)
 - [ ] El workflow de producción tiene el paso post-deploy, o gap documentado y no se afirma Live
 - [ ] No se usó `--token` en la línea de comando
 - [ ] No se publicó el home InfoSails

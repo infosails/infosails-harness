@@ -177,7 +177,8 @@
         "guardrails": { "type": "boolean" },
         "gherkin": { "type": "boolean" },
         "schema_change": { "type": "boolean" },
-        "persistence_logging": { "type": "boolean" }
+        "persistence_logging": { "type": "boolean" },
+        "deep_health": { "type": "boolean" }
       }
     },
     "schema_change": {
@@ -195,7 +196,21 @@
       "properties": {
         "applies": { "type": "boolean" },
         "silent_catch": { "type": "boolean" },
+        "console_warn_only": { "type": "boolean" },
         "sanitized_log": { "type": "boolean" },
+        "console_error": { "type": "boolean" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "deep_health": {
+      "type": "object",
+      "properties": {
+        "applies": { "type": "boolean" },
+        "path": { "type": ["string", "null"] },
+        "db_read": { "type": "boolean" },
+        "schema_check": { "type": "boolean" },
+        "no_store": { "type": "boolean" },
+        "fail_closed": { "type": "boolean" },
         "passed": { "type": "boolean" }
       }
     },

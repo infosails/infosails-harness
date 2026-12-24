@@ -17,7 +17,7 @@ Orquestas agentes internos; la Orquesta **no** los conoce.
 - Estado: `memory/processes/build/state.json`
 - Inbox / outbox: `memory/processes/build/`
 - Estándares: [standards.md](standards.md) (**TDD, cov≥85%, mutación, CCN≤10, SAST, Gitleaks, paralelo, Playwright+Gherkin**)
-- Producción Vercel: [../_shared/vercel-production.md](../_shared/vercel-production.md) (esquema + logs de persistencia)
+- Producción Vercel: [../_shared/vercel-production.md](../_shared/vercel-production.md) (esquema, logs de persistencia, health profundo)
 - SAST: [sast.md](sast.md)
 - Gitleaks: [gitleaks.md](gitleaks.md)
 - Complejidad: [complexity.md](complexity.md)
@@ -102,7 +102,7 @@ Un nodo `tdd-dev:<WP-id>` por paquete (`writes[]` de ese WP). En paralelo si el 
 
 Respetar guardrails del Design Package, nubes Vercel/GCP y el **mapa UI del kit elegido** (el del landscape/DS; no mezclar otro).  
 Si el WP toca esquema: migración idempotente + test de consistencia + nota de aplicación en prod ([../_shared/vercel-production.md](../_shared/vercel-production.md)).  
-Persistencia: no silenciar fallos; log estructurado sanitizado.  
+Persistencia e integraciones críticas: no silenciar fallos (`catch` vacío o solo `console.warn`); `console.error` estructurado sanitizado. Si hay base: health profundo según la guía.  
 No saltar Red.
 
 **Aceptar el nodo** (crítico del WP, [critic.md](../_shared/critic.md)): el Lead mira `git diff` de `writes[]`. Sin `tdd.test_files` en el mismo cambio, sin `red_first`, o con asserts vacíos → no `done`. El reporte sigue `schemas/subagent-report.schema.json`. Coverage **no** sustituye esto.
@@ -166,7 +166,7 @@ Skip solo si no hay borde observable (justificado). No usar otra herramienta e2e
 
 ## integrator
 
-Checklist de [standards.md](standards.md) gates (incl. **SAST**, **Gitleaks**, **CCN**, esquema y logs de persistencia). Todo verde o no pases a `critic`.
+Checklist de [standards.md](standards.md) gates (incl. **SAST**, **Gitleaks**, **CCN**, esquema, logs de persistencia y health profundo). Todo verde o no pases a `critic`.
 
 ## critic
 
@@ -179,7 +179,7 @@ DS impracticable → `blocked` + lección a Design. Fail interno → rewind al W
 - ID: `BR-{YYYYMMDD}-{SEQ}`
 - `memory/builds/{ID}-{slug}.md` (+ `.json` si aplica)
 - Template: `templates/build-report.md`
-- Incluir: packages, cobertura %, mutación %, **SAST**, **Gitleaks** (PASS/FAIL, comando, versión), **CCN**, e2e, esquema (si aplica), persistencia, comandos corridos
+- Incluir: packages, cobertura %, mutación %, **SAST**, **Gitleaks** (PASS/FAIL, comando, versión), **CCN**, e2e, esquema (si aplica), persistencia, health profundo (si hay base), comandos corridos
 - Actualizar `_index.json` y backlog
 
 ### Outbox `blocked` (prerrequisitos)
@@ -219,6 +219,7 @@ DS impracticable → `blocked` + lección a Design. Fail interno → rewind al W
 - No contradecir DS/ADRs.
 - No `complete` con gates rojos ni con `critic` distinto de `done`.
 - No `complete` si el diff toca esquema y falta migración idempotente, test de consistencia o la nota de aplicación en prod.
-- No `complete` si un fallo de persistencia queda en `catch` vacío o sin log sanitizado.
+- No `complete` si un fallo de persistencia o de integración crítica queda en `catch` vacío, solo en `console.warn`, o sin `console.error` sanitizado.
+- No `complete` si hay base y falta health profundo (`/api/health` o path compatible) con conexión, esquema, 200/503 y `no-store`.
 - **No** pushear a `main`, ni tagear, ni correr `vercel deploy` / `vercel --prod`: eso es **Deploy**. Deja el working tree listo para hacer commit.
 - Playground del kit: si no hay app real, documentar límites y `blocked` o ejercicio mínimo — no fingir % / e2e / sast / gitleaks / CCN.

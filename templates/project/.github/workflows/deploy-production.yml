@@ -4,7 +4,7 @@
 # además, para no publicar dos veces.
 # Secretos del repo (solo nombres): VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
 # Variable de repo (recomendada): PRODUCTION_BASE_URL = dominio/alias de producción.
-# Opcional: SYSTEM_CHECK_SECRET si el health/system exige Bearer.
+# Opcional: SYSTEM_CHECK_SECRET si el health profundo exige Bearer.
 # El smoke NO usa la URL única del deployment (SSO / 302).
 # No imprimir valores. El tag deploy no corre migraciones: aplicarlas antes
 # o durante el deploy solo con un flujo explícito y aprobado.
@@ -76,7 +76,7 @@ jobs:
         env:
           PRODUCTION_URL: ${{ steps.deploy.outputs.url }}
           SYSTEM_CHECK_SECRET: ${{ secrets.SYSTEM_CHECK_SECRET }}
-          HEALTH_PATH: /api/system/health
+          HEALTH_PATH: /api/health
           HAS_DATABASE: "0"
         run: |
           set -euo pipefail

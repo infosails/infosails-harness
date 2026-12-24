@@ -92,9 +92,13 @@ Si el diff toca modelos o esquemas (`schema.ts`, `sql/*.sql`, Drizzle, Prisma u 
 
 Falta cualquiera → no `complete`. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md).
 
-## Observabilidad de persistencia
+## Observabilidad de persistencia e integraciones críticas
 
-Prohibido `catch` vacío o swallow silencioso ante un fallo de persistencia. Emitir log estructurado sanitizado (sin PII, sin SQL, sin credenciales ni URLs de conexión). Si la degradación es adecuada, la entrega al usuario puede seguir; el fallo igual queda en el log. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+Prohibido `catch` vacío, swallow silencioso o `console.warn` como único rastro ante un fallo de persistencia o de integración crítica. Emitir `console.error` estructurado: `event`/`operation`, código de error sanitizado, `correlationId`/`requestId` si hay. Sin PII, sin SQL, sin tokens, sin payloads personales, sin credenciales ni URLs de conexión. Si la degradación es adecuada, la entrega al usuario puede seguir; el fallo igual queda en el log. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md).
+
+## Health profundo si hay base
+
+Si el producto tiene base de datos: health profundo en `/api/health` (o `/health` / `/api/system/health` si ya es el path de los consumidores). Valida conexión (lectura liviana) y esquema/migraciones. 200 sano, 503 degradado, `Cache-Control: no-store`, fail-closed. Sin secretos, SQL, stacks ni PII en la respuesta. Detalle: [../_shared/vercel-production.md](../_shared/vercel-production.md) § 4.
 
 ## Paralelismo
 
@@ -173,6 +177,7 @@ Para poder construir y probar (Playwright + Gherkin) necesito:
 - [ ] Cada escenario Gherkin del BP: PASS en Playwright (o N/A justificado)
 - [ ] Guardrails del Design Package respetados
 - [ ] Si el diff toca esquema: migración idempotente + test de consistencia + aplicación en prod documentada
-- [ ] Persistencia sin silencio: log estructurado sanitizado (sin PII, SQL ni URLs)
+- [ ] Persistencia e integraciones críticas sin silencio: `console.error` estructurado sanitizado (sin `catch` vacío ni solo `console.warn`)
+- [ ] Si hay base: health profundo (`/api/health` o path compatible) con conexión + esquema; 200/503; `no-store`; sin fugas
 
 Cualquier gate rojo → no outbox `complete`.

@@ -21,7 +21,8 @@ Ver `.cursor/skills/build/standards.md`:
 - Garantizar (o **pedir**) lo necesario para correr pruebas: BASE_URL, datos, browsers
 - Si faltan **claves/secretos/accesos** → pedirlos al usuario (no inventar)
 - Si el diff toca **esquema**: migración idempotente + test de consistencia + aplicación en prod documentada
-- Persistencia: log estructurado sanitizado; nunca catch vacío
+- Persistencia e integraciones críticas: `console.error` estructurado sanitizado; nunca catch vacío ni solo `console.warn`
+- Health profundo si hay base: `/api/health` (o path compatible); conexión + esquema; 200/503; `no-store`
 
 ## Agentes internos
 
